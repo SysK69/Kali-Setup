@@ -16,7 +16,7 @@ versioning follows [SemVer](https://semver.org/).
 - CI `e2e` workflow + `tests/e2e.sh`: full install on a fresh `kalilinux/kali-rolling` container - `setup.sh` twice (idempotency) and `update-all`, with checks on wiring, PATH, `/opt/pentest-tools`, tool symlinks and the update summary. Runs on push, PRs and weekly (Kali is rolling).
 
 ### Changed
-- **No more `gem` step** in `update-all` and no `libyaml-dev`/psych step in `setup.sh`: `sudo gem update` upgraded every system gem (and RubyGems itself) over Kali's packages. Ruby tools now come from apt (`evil-winrm`, `wpscan` in `apt.list`); a gem copy of an `apt.list` tool in `/var/lib/gems` is removed, other gems are left alone. `setup.sh` steps renumbered 0-8.
+- **No more `gem` step** in `update-all` and no `libyaml-dev`/psych step in `setup.sh`: `sudo gem update` upgraded every system gem (and RubyGems itself) over Kali's packages. Ruby tools now come from apt (`evil-winrm`, `wpscan` in `apt.list`); a gem copy of an `apt.list` tool in `/var/lib/gems` is removed together with its `/usr/local/bin` launcher (also when gem leaves it behind), other gems are left alone. `setup.sh` steps renumbered 0-8.
 - Toolset: netexec, bloodyad, BloodHound CE (GUI) and `bloodhound-ce-python` from **apt**; impacket (dev), dploot (Kali ships 3.x vs 4.x) and git-dumper (not in Kali) from **pipx**. The legacy pipx `bloodhound` collector (BloodHound 4.x data) is removed. Docs no longer promise pipx tools that `setup.sh` never installed (netexec, bloodyad, dploot, git-dumper).
 - CI: `actions/checkout` v4 → v7 (v4 ran on the deprecated Node.js 20 runtime).
 - Landing page (`docs/`): `update-all` and tool-manager tables describe the v1.1.0 features.

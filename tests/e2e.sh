@@ -72,6 +72,9 @@ pipx_has bloodhound && pipx_has bloodyad && pipx_has cowsay && ok "dirty state s
 apt-get install -y -qq ruby-dev build-essential >/dev/null   # native extensions of the seed gem only
 gem install --no-document evil-winrm > /tmp/gem.log 2>&1 || true
 [[ -x /usr/local/bin/evil-winrm ]] && ok "gem duplicate of evil-winrm seeded" || { ko "could not seed the evil-winrm gem"; tail -15 /tmp/gem.log; }
+# orphan launcher (gem keeps it when Debian ships a gemspec of the same name, e.g. wpscan)
+cp /usr/local/bin/evil-winrm /usr/local/bin/wpscan 2>/dev/null && sed -i 's/evil-winrm/wpscan/g' /usr/local/bin/wpscan
+[[ -f /usr/local/bin/wpscan ]] && ok "orphan wpscan gem launcher seeded" || ko "could not seed the wpscan launcher"
 
 step "update-all"
 as_user zsh -ic 'update-all' > /tmp/update.log 2>&1 || true
@@ -81,6 +84,7 @@ pipx_has cowsay     && ok "undeclared cowsay kept" || ko "undeclared cowsay was 
 grep -q 'undeclared pipx packages: cowsay' /tmp/update.log && ok "undeclared cowsay reported" || ko "undeclared cowsay not reported"
 ls /var/lib/gems/*/specifications/evil-winrm-[0-9]*.gemspec &>/dev/null && ko "evil-winrm gem copy still there" || ok "evil-winrm gem copy removed"
 [[ -e /usr/local/bin/evil-winrm ]] && ko "/usr/local/bin/evil-winrm still shadows the apt one" || ok "evil-winrm resolves to the apt package"
+[[ -e /usr/local/bin/wpscan ]] && ko "orphan /usr/local/bin/wpscan launcher still there" || ok "orphan wpscan launcher removed"
 grep -q '^\[gem\]' /tmp/update.log && ko "update-all still has a gem step" || ok "no gem step in update-all"
 sed -n '/=== summary ===/,$p' /tmp/update.log
 if grep -q '=== summary ===' /tmp/update.log; then
