@@ -87,6 +87,7 @@ One command, updates everything - and updates itself (step 1 is `git pull` of th
 **Good to know**
 
 - **Source of truth:** the function lives in [`shell/update-all.zsh`](shell/update-all.zsh), sourced from `~/.zshrc`. Edits to it take effect in the **next shell** (or after `source ~/.zshrc`).
+- **Password once:** `update-all` asks for sudo right at the start and keeps it alive during the run, so it never stops halfway waiting for a password.
 - **Summary:** a per-step result (ok / warn / skip) is printed at the end of every run.
 - **Run a subset:** `update-all --only apt,npm` runs just those steps.
 - **Preview:** `update-all --dry-run` shows what the system upgrade *would* do, changing nothing.

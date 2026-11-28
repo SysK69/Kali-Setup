@@ -61,6 +61,19 @@ update-all() {
     echo "update-all: unknown option '$1' (see --help)"; return 1
   fi
 
+  # sudo up front: the password is asked now, while you are at the keyboard, not halfway
+  # through the run. A background loop keeps the sudo timestamp fresh until update-all
+  # returns (also on Ctrl+C: the flag file goes with the function's EXIT trap).
+  if ! sudo -n true 2>/dev/null; then
+    echo "[sudo] update-all needs your password once, now (apt, /opt, cleanup) - then it runs unattended"
+    sudo -v || { echo "update-all: sudo is required"; return 1; }
+  fi
+  local _sudo_flag; _sudo_flag="$(mktemp)"
+  # path expanded NOW: a function's EXIT trap runs after its locals are gone
+  trap "rm -f ${(q)_sudo_flag}" EXIT
+  # capped at 2h (240 × 30s) in case the trap never fires
+  ( for _i in {1..240}; do [[ -e "$_sudo_flag" ]] || break; sudo -n true 2>/dev/null; sleep 30; done ) &!
+
   # --dry-run: preview the apt full-upgrade only, apply nothing, then stop.
   if (( dryrun )); then
     echo "[dry-run] preview only - nothing will be changed"
