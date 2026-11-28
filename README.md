@@ -114,7 +114,7 @@ bin/tools-sync.sh --prune         # removes undeclared tools (opt-in, asks)
 | manifest | format | update |
 |----------|--------|--------|
 | `tools/git.list` | `name \| git_url` | `git clone` → then `git pull` |
-| `tools/release.list` | `name \| owner/repo \| glob [\| sha_glob]` | latest GitHub release (only if the tag changes) |
+| `tools/release.list` | `name \| owner/repo \| glob [\| sha_glob]` - `{arch}` in the glob = this CPU | latest GitHub release (only if the tag changes) |
 
 - **Shared** tools go in `tools/*.list` (committed) → propagate to all boxes on `update-all`.
 - **Local / per-machine** entries go in `~/.config/kali-setup/local.*.list` → stay off git.
@@ -143,7 +143,8 @@ Edit config/manifests on one box → push → every other Kali receives them on 
 
 - **Shell: `zsh` only** (Kali default). `setup.sh` writes only to `~/.zshrc`; `update-all.zsh` uses zsh/bash syntax, not POSIX `sh`.
 - Also needed: `git`, `curl`, `python3`, `pipx` - `setup.sh` installs any that are missing (minimal Kali, containers, cloud images). Optional `gh` (higher GitHub rate-limit / private repos).
-- **Tested on a fresh Kali:** CI installs everything on a clean `kalilinux/kali-rolling` container (`setup.sh` twice + `update-all`) on every push and **weekly**, since Kali is rolling. Same steps on a VM, dual boot or bare metal (amd64).
+- **Tested on a fresh Kali:** CI installs everything on a clean `kalilinux/kali-rolling` container (`setup.sh` twice + `update-all`) on every push and **weekly**, since Kali is rolling. Same steps on a VM, dual boot or bare metal.
+- **Platforms:** amd64 and **arm64** (Raspberry Pi, Kali VMs on Apple Silicon) are tested in CI. Release binaries pick the right CPU via `{arch}` in `release.list`. **WSL** is supported but not CI-tested: `update-all` skips the kernel check and the journal cleanup when systemd is off, and asks to restart WSL (`wsl --shutdown`) instead of rebooting.
 
 > ⚠️ **Per-user install** - this configures *your* user, not the whole system:
 > - `update-all` is wired into **your** `~/.zshrc`

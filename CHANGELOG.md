@@ -7,6 +7,9 @@ versioning follows [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **ARM support**: `{arch}` placeholder in `release.list` globs, resolved to this machine's CPU in Go naming (`amd64`, `arm64`, `armv7`, `armv6`, `386`; override with `KALI_SETUP_ARCH`). `chisel` now uses it, so Raspberry Pi and Apple Silicon VMs get a working binary instead of the amd64 one.
+- **WSL support** in `update-all`: no kernel/reboot check against `/boot` (the kernel is Windows'), journal cleanup only when systemd runs, and the final notice says to restart WSL (`wsl --shutdown`) instead of rebooting.
+- CI `e2e` also runs on **arm64** (`ubuntu-24.04-arm` + arm64 `kali-rolling`); bats tests for `go_arch`.
 - CI `e2e` workflow + `tests/e2e.sh`: full install on a fresh `kalilinux/kali-rolling` container - `setup.sh` twice (idempotency) and `update-all`, with checks on wiring, PATH, `/opt/pentest-tools`, tool symlinks and the update summary. Runs on push, PRs and weekly (Kali is rolling).
 
 ### Changed

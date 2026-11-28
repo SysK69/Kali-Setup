@@ -60,3 +60,22 @@ setup() {
   run trim "tool"
   [ "$output" = "tool" ]
 }
+
+# ─── go_arch ─────────────────────────────────────────────────────────────────
+@test "go_arch: debian arch names → Go asset names" {
+  [ "$(go_arch amd64)" = "amd64" ]
+  [ "$(go_arch arm64)" = "arm64" ]
+  [ "$(go_arch armhf)" = "armv7" ]
+  [ "$(go_arch armel)" = "armv6" ]
+  [ "$(go_arch i386)"  = "386" ]
+}
+
+@test "go_arch: uname -m names → Go asset names" {
+  [ "$(go_arch x86_64)"  = "amd64" ]
+  [ "$(go_arch aarch64)" = "arm64" ]
+}
+
+@test "go_arch: KALI_SETUP_ARCH overrides detection" {
+  KALI_SETUP_ARCH=arm64 run go_arch
+  [ "$output" = "arm64" ]
+}

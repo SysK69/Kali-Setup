@@ -16,6 +16,10 @@ _ua_kali_release() {
   fi
 }
 
+# Kali under WSL (Windows): the kernel comes from Windows, not from /boot, and a
+# "reboot" means restarting the WSL VM.
+_ua_is_wsl() { [[ -n "${WSL_DISTRO_NAME:-}" ]] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null }
+
 # Update the whole Kali system - usage: update-all [--help] [--only <steps>] [--dry-run]
 update-all() {
   if [[ "$1" == "--help" || "$1" == "-h" ]]; then
@@ -151,11 +155,13 @@ update-all() {
     # Drop downloaded .deb files from /var/cache/apt/archives (grows by GBs over time).
     sudo apt clean
     # Cap the systemd journal (otherwise it can grow to GBs on a long-lived box).
-    sudo journalctl --vacuum-size=200M -q
+    # Only when systemd runs: not on WSL without systemd, nor in containers.
+    [[ -d /run/systemd/system ]] && sudo journalctl --vacuum-size=200M -q
     # Reboot notice: if the newest installed kernel != the running one. Never reboots.
-    local _run_k _new_k
+    # Skipped on WSL: the running kernel is Windows' and never matches /boot.
+    local _run_k _new_k=""
     _run_k="$(uname -r)"
-    _new_k="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's#.*/vmlinuz-##' | sort -V | tail -1)"
+    _ua_is_wsl || _new_k="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's#.*/vmlinuz-##' | sort -V | tail -1)"
     if [[ -n "$_new_k" && "$_run_k" != "$_new_k" ]]; then
       _reboot="new kernel $_new_k (running $_run_k)"
       echo "  ⚠ kernel: running $_run_k, installed $_new_k → REBOOT recommended"
@@ -250,6 +256,13 @@ update-all() {
     esac
     printf "  %s %-6s %s\n" "$sym" "$s" "${_st[$s]}"
   done
-  [[ -n "$_reboot" ]] && { echo ""; echo "  ⚠ REBOOT Kali to finish the update: $_reboot"; }
+  if [[ -n "$_reboot" ]]; then
+    echo ""
+    if _ua_is_wsl; then
+      echo "  ⚠ RESTART WSL to finish the update ($_reboot): run 'wsl --shutdown' in Windows, then reopen Kali"
+    else
+      echo "  ⚠ REBOOT Kali to finish the update: $_reboot"
+    fi
+  fi
   return 0
 }

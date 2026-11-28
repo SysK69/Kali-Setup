@@ -62,6 +62,20 @@ ensure_tools_dir(){
 # GitHub token (from gh if logged in, or $GITHUB_TOKEN) for higher rate-limit + private repos
 gh_token(){ gh auth token 2>/dev/null || printf '%s' "${GITHUB_TOKEN:-}"; }
 
+# CPU arch as named in Go/goreleaser assets, for the {arch} placeholder in release.list.
+#   arg: debian arch (default: this machine's; KALI_SETUP_ARCH overrides)
+go_arch(){
+  local a="${1:-${KALI_SETUP_ARCH:-$(dpkg --print-architecture 2>/dev/null || uname -m)}}"
+  case "$a" in
+    amd64|x86_64)   echo amd64 ;;
+    arm64|aarch64)  echo arm64 ;;
+    armhf|armv7l)   echo armv7 ;;
+    armel|armv6l)   echo armv6 ;;
+    i386|i686)      echo 386 ;;
+    *)              echo "$a" ;;
+  esac
+}
+
 # true if the file is a native linux executable (worth linking into PATH)
 is_linux_bin(){
   case "$1" in
@@ -192,6 +206,7 @@ sync_release(){
   while IFS='|' read -r name repo glob sha_glob; do
     name="$(trim "$name")"; repo="$(trim "$repo")"; glob="$(trim "$glob")"; sha_glob="$(trim "$sha_glob")"
     [[ -z "$name" || -z "$repo" || -z "$glob" ]] && continue
+    glob="${glob//\{arch\}/$(go_arch)}"   # e.g. chisel_*_linux_{arch}.gz → ..._arm64.gz on ARM
     any=1
     local dest="$TOOLS_DIR/$name"
     local info_line tag url

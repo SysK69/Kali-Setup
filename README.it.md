@@ -114,7 +114,7 @@ bin/tools-sync.sh --prune         # rimuove tool non dichiarati (opt-in, chiede)
 | manifesto | formato | aggiornamento |
 |-----------|---------|---------------|
 | `tools/git.list` | `nome \| url_git` | `git clone` → poi `git pull` |
-| `tools/release.list` | `nome \| owner/repo \| glob [\| sha_glob]` | ultima release GitHub (solo se il tag cambia) |
+| `tools/release.list` | `nome \| owner/repo \| glob [\| sha_glob]` - `{arch}` nel glob = questa CPU | ultima release GitHub (solo se il tag cambia) |
 
 - Tool **condivisi** in `tools/*.list` (committati) → si propagano su tutte le macchine a `update-all`.
 - Voci **locali / per-macchina** in `~/.config/kali-setup/local.*.list` → fuori dal git.
@@ -143,7 +143,8 @@ Modifichi config/manifesti su una macchina → push → ogni altra Kali li ricev
 
 - **Shell: solo `zsh`** (default Kali). `setup.sh` scrive solo in `~/.zshrc`; `update-all.zsh` usa sintassi zsh/bash, non POSIX `sh`.
 - Serve inoltre: `git`, `curl`, `python3`, `pipx` - `setup.sh` installa quelli mancanti (Kali minimale, container, immagini cloud). `gh` opzionale (rate-limit GitHub alto / repo private).
-- **Testato su una Kali pulita:** la CI installa tutto su un container `kalilinux/kali-rolling` vergine (`setup.sh` due volte + `update-all`) a ogni push e **ogni settimana**, perché Kali è rolling. Stessi passaggi su VM, dual boot o installazione diretta (amd64).
+- **Testato su una Kali pulita:** la CI installa tutto su un container `kalilinux/kali-rolling` vergine (`setup.sh` due volte + `update-all`) a ogni push e **ogni settimana**, perché Kali è rolling. Stessi passaggi su VM, dual boot o installazione diretta.
+- **Piattaforme:** amd64 e **arm64** (Raspberry Pi, VM Kali su Apple Silicon) sono testate in CI. I binari release scelgono la CPU giusta tramite `{arch}` in `release.list`. **WSL** è supportato ma non testato in CI: `update-all` salta il controllo kernel e la pulizia del journal quando systemd è spento, e chiede di riavviare WSL (`wsl --shutdown`) invece della macchina.
 
 > ⚠️ **Installazione per-utente** - configura il *tuo* utente, non tutto il sistema:
 > - `update-all` è agganciato al **tuo** `~/.zshrc`

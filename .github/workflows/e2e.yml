@@ -12,7 +12,12 @@ on:
 
 jobs:
   fresh-kali:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]   # amd64 + arm64 (Raspberry Pi, Apple Silicon VMs)
+    name: fresh-kali (${{ matrix.runner == 'ubuntu-24.04-arm' && 'arm64' || 'amd64' }})
+    runs-on: ${{ matrix.runner }}
     container: kalilinux/kali-rolling
     timeout-minutes: 40
     steps:
