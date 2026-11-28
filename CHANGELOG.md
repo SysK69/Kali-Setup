@@ -6,11 +6,16 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- CI `e2e` workflow + `tests/e2e.sh`: full install on a fresh `kalilinux/kali-rolling` container - `setup.sh` twice (idempotency) and `update-all`, with checks on wiring, PATH, `/opt/pentest-tools`, tool symlinks and the update summary. Runs on push, PRs and weekly (Kali is rolling).
+
 ### Changed
 - CI: `actions/checkout` v4 → v7 (v4 ran on the deprecated Node.js 20 runtime).
 - Landing page (`docs/`): `update-all` and tool-manager tables describe the v1.1.0 features.
 
 ### Fixed
+- `setup.sh` failed on a Kali without `pipx` (`pipx: command not found` at the impacket step): new step 0 installs missing prerequisites (`git curl python3 pipx zsh`). The psych gem update is skipped when Ruby is absent.
+- `setup.sh`: `((removed++))` returned 1 on the first removed impacket script, so `set -e` aborted the run.
 - Quick start: `git clone …/Kali-Setup` creates `Kali-Setup/`, so `cd kali-setup` failed - clone into `kali-setup` explicitly.
 - Troubleshooting: realign command uses `$KALI_SETUP_REPO` instead of a hard-coded clone path.
 

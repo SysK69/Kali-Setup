@@ -8,6 +8,7 @@
 [![Kali](https://img.shields.io/badge/Kali-rolling-367BF0?style=for-the-badge&logo=kalilinux&logoColor=white)](#)
 [![Platform](https://img.shields.io/badge/platform-linux-00ff41?style=for-the-badge&logo=linux&logoColor=black)](#)
 [![lint](https://github.com/SysK69/Kali-Setup/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/SysK69/Kali-Setup/actions/workflows/shellcheck.yml)
+[![e2e: fresh Kali](https://github.com/SysK69/Kali-Setup/actions/workflows/e2e.yml/badge.svg)](https://github.com/SysK69/Kali-Setup/actions/workflows/e2e.yml)
 
 [🇬🇧 English](README.md) · **🇮🇹 Italiano**
 
@@ -141,7 +142,8 @@ Modifichi config/manifesti su una macchina → push → ogni altra Kali li ricev
 ## `> REQUIREMENTS`
 
 - **Shell: solo `zsh`** (default Kali). `setup.sh` scrive solo in `~/.zshrc`; `update-all.zsh` usa sintassi zsh/bash, non POSIX `sh`.
-- Serve inoltre: `git`, `curl`, `python3` (sempre su Kali); `gh` opzionale (rate-limit GitHub alto / repo private).
+- Serve inoltre: `git`, `curl`, `python3`, `pipx` - `setup.sh` installa quelli mancanti (Kali minimale, container, immagini cloud). `gh` opzionale (rate-limit GitHub alto / repo private).
+- **Testato su una Kali pulita:** la CI installa tutto su un container `kalilinux/kali-rolling` vergine (`setup.sh` due volte + `update-all`) a ogni push e **ogni settimana**, perché Kali è rolling. Stessi passaggi su VM, dual boot o installazione diretta (amd64).
 
 > ⚠️ **Installazione per-utente** - configura il *tuo* utente, non tutto il sistema:
 > - `update-all` è agganciato al **tuo** `~/.zshrc`
@@ -183,8 +185,10 @@ kali-setup/
 ├── tools/{git,release}.list   # manifesti CONDIVISI
 ├── shell/update-all.zsh  # update-all() · single source of truth
 ├── tests/tools-sync.bats # test unit bats (funzioni pure)
+├── tests/e2e.sh          # test end-to-end su un container Kali pulito
 ├── docs/index.html       # landing hacker (GitHub Pages, opzionale)
 ├── .github/workflows/shellcheck.yml   # CI lint + bats
+├── .github/workflows/e2e.yml          # CI installazione su Kali pulita (push + settimanale)
 ├── README.md · README.it.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE
 └── assets/banner.svg
 ```

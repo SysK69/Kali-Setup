@@ -1,0 +1,28 @@
+name: e2e
+
+# Full install on a fresh Kali: setup.sh (twice, idempotency) + update-all.
+# Weekly too: Kali is rolling, so it can break with no change in this repo.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  fresh-kali:
+    runs-on: ubuntu-latest
+    container: kalilinux/kali-rolling
+    timeout-minutes: 40
+    steps:
+      # git first: without it actions/checkout downloads a tarball with no .git
+      - name: Install git
+        run: apt-get update -qq && apt-get install -y -qq git
+
+      - uses: actions/checkout@v7
+
+      - name: setup.sh + update-all on a fresh Kali
+        run: bash tests/e2e.sh "$GITHUB_WORKSPACE"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

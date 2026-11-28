@@ -18,6 +18,23 @@ warn()  { echo -e "${YLW}[!]${NC} $*"; }
 error() { echo -e "${RED}[x]${NC} $*"; }
 section() { echo -e "\n${YLW}══════════════════════════════${NC}"; echo -e "${YLW} $*${NC}"; echo -e "${YLW}══════════════════════════════${NC}"; }
 
+# ─── 0. PREREQUISITES ──────────────────────────────────────────────────────
+section "0. PREREQUISITES"
+
+# Not every Kali ships them (minimal/core installs, containers, cloud images).
+PREREQS=(git curl python3 pipx zsh)
+MISSING=()
+for pkg in "${PREREQS[@]}"; do
+    dpkg -s "$pkg" &>/dev/null || MISSING+=("$pkg")
+done
+if [[ ${#MISSING[@]} -gt 0 ]]; then
+    info "Installing missing prerequisites: ${MISSING[*]}"
+    sudo apt-get update -qq
+    sudo apt-get install -y "${MISSING[@]}"
+else
+    info "All prerequisites present (${PREREQS[*]})"
+fi
+
 # ─── 1. INITIAL STATE AUDIT ────────────────────────────────────────────────
 section "1. INITIAL STATE AUDIT"
 
@@ -111,7 +128,7 @@ else
         # Remove only real files (not symlinks) that import impacket
         if [[ ! -L "$f" ]] && grep -q "impacket" "$f" 2>/dev/null; then
             rm "$f"
-            ((removed++))
+            removed=$((removed + 1))   # not ((removed++)): returns 1 when 0 → set -e exits
         fi
     done
     info "Removed $removed real impacket scripts"
@@ -144,7 +161,7 @@ section "6. SYSTEM DEPENDENCIES"
 if ! dpkg -l libyaml-dev 2>/dev/null | grep -q "^ii"; then
     info "Installing libyaml-dev..."
     sudo apt install libyaml-dev -y
-    sudo gem update psych --no-document
+    if command -v gem &>/dev/null; then sudo gem update psych --no-document; fi
 else
     info "libyaml-dev already installed"
 fi

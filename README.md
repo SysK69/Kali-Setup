@@ -8,6 +8,7 @@
 [![Kali](https://img.shields.io/badge/Kali-rolling-367BF0?style=for-the-badge&logo=kalilinux&logoColor=white)](#)
 [![Platform](https://img.shields.io/badge/platform-linux-00ff41?style=for-the-badge&logo=linux&logoColor=black)](#)
 [![lint](https://github.com/SysK69/Kali-Setup/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/SysK69/Kali-Setup/actions/workflows/shellcheck.yml)
+[![e2e: fresh Kali](https://github.com/SysK69/Kali-Setup/actions/workflows/e2e.yml/badge.svg)](https://github.com/SysK69/Kali-Setup/actions/workflows/e2e.yml)
 
 **🇬🇧 English** · [🇮🇹 Italiano](README.it.md)
 
@@ -141,7 +142,8 @@ Edit config/manifests on one box → push → every other Kali receives them on 
 ## `> REQUIREMENTS`
 
 - **Shell: `zsh` only** (Kali default). `setup.sh` writes only to `~/.zshrc`; `update-all.zsh` uses zsh/bash syntax, not POSIX `sh`.
-- Also needed: `git`, `curl`, `python3` (always on Kali); optional `gh` (higher GitHub rate-limit / private repos).
+- Also needed: `git`, `curl`, `python3`, `pipx` - `setup.sh` installs any that are missing (minimal Kali, containers, cloud images). Optional `gh` (higher GitHub rate-limit / private repos).
+- **Tested on a fresh Kali:** CI installs everything on a clean `kalilinux/kali-rolling` container (`setup.sh` twice + `update-all`) on every push and **weekly**, since Kali is rolling. Same steps on a VM, dual boot or bare metal (amd64).
 
 > ⚠️ **Per-user install** - this configures *your* user, not the whole system:
 > - `update-all` is wired into **your** `~/.zshrc`
@@ -183,8 +185,10 @@ kali-setup/
 ├── tools/{git,release}.list   # SHARED manifests
 ├── shell/update-all.zsh  # update-all() · single source of truth
 ├── tests/tools-sync.bats # bats unit tests (pure helpers)
+├── tests/e2e.sh          # end-to-end test on a fresh Kali container
 ├── docs/index.html       # hacker landing page (GitHub Pages, optional)
 ├── .github/workflows/shellcheck.yml   # CI lint + bats
+├── .github/workflows/e2e.yml          # CI fresh-Kali install (push + weekly)
 ├── README.md · README.it.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE
 └── assets/banner.svg
 ```
