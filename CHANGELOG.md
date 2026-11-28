@@ -6,27 +6,29 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
 ### Added
-- **apt and pipx manifests** (`tools/apt.list`, `tools/pipx.list`, per-machine `local.pipx.list`) handled by the new `bin/pkg-sync.sh`, called by `setup.sh` and `update-all`. Rule: **apt first**, pipx only when Kali lacks the tool or ships it clearly older (reason written in the manifest). It installs missing tools, removes obsolete pipx tools (`-name`) and pipx copies of apt tools, and lists undeclared pipx packages without removing them.
-- README "Make it yours": fork, edit `tools/*.list`, every box follows the fork.
-- `update-all` apt step: detects PostgreSQL databases whose collation version no longer matches the system's after a glibc upgrade (PostgreSQL then refuses to create databases - BloodHound CE, Metasploit) and prints the fix in the summary. Only checks a running server, changes nothing.
-- README Troubleshooting: BloodHound CE asking for the Neo4j password (leftovers of an older install, clean restart) and the PostgreSQL collation mismatch.
-- `update-all` asks for the sudo password **once, at the start** (with a one-line explanation) and keeps the sudo timestamp alive during the run, so an unattended run never stalls on a password prompt halfway.
-- First-run hints: `tools/apt.list` lines accept `package | hint`; when `setup.sh` or `update-all` installs that package, the hint is printed at the end of the run (e.g. how to start BloodHound CE and its default login). Not shown on upgrades, which keep config and data.
-- **ARM support**: `{arch}` placeholder in `release.list` globs, resolved to this machine's CPU in Go naming (`amd64`, `arm64`, `armv7`, `armv6`, `386`; override with `KALI_SETUP_ARCH`). `chisel` now uses it, so Raspberry Pi and Apple Silicon VMs get a working binary instead of the amd64 one.
+- **One tool, one source**: apt and pipx manifests (`tools/apt.list`, `tools/pipx.list`, per-machine `local.pipx.list`) handled by the new `bin/pkg-sync.sh`, called by `setup.sh` and `update-all`. Rule: **apt first**, pipx only when Kali lacks the tool or ships it clearly older (reason written in the manifest). It installs missing tools, removes obsolete pipx tools (`-name`) and pipx/gem copies of apt tools, and lists undeclared pipx packages without removing them.
+- **Tested on a fresh Kali**: CI `e2e` workflow + `tests/e2e.sh` install everything on a clean `kalilinux/kali-rolling` container - `setup.sh` twice (idempotency), a seeded dirty state (legacy, duplicate and undeclared tools) and `update-all`. Runs on **amd64 and arm64**, on push, PRs and weekly (Kali is rolling).
+- **ARM support**: `{arch}` placeholder in `release.list` globs, resolved to this machine's CPU in Go naming (`amd64`, `arm64`, `armv7`, `armv6`, `386`; override with `KALI_SETUP_ARCH`). `chisel` uses it, so Raspberry Pi and Apple Silicon VMs get a working binary.
 - **WSL support** in `update-all`: no kernel/reboot check against `/boot` (the kernel is Windows'), journal cleanup only when systemd runs, and the final notice says to restart WSL (`wsl --shutdown`) instead of rebooting.
-- CI `e2e` also runs on **arm64** (`ubuntu-24.04-arm` + arm64 `kali-rolling`); bats tests for `go_arch`.
-- CI `e2e` workflow + `tests/e2e.sh`: full install on a fresh `kalilinux/kali-rolling` container - `setup.sh` twice (idempotency) and `update-all`, with checks on wiring, PATH, `/opt/pentest-tools`, tool symlinks and the update summary. Runs on push, PRs and weekly (Kali is rolling).
+- `update-all` asks for the sudo password **once, at the start** (with a one-line explanation) and keeps it alive during the run, so an unattended run never stalls on a password prompt.
+- First-run hints: `tools/apt.list` lines accept `package | hint`; when `setup.sh` or `update-all` installs that package, the hint is printed at the end of the run (e.g. how to start BloodHound CE and its default login). Not shown on upgrades, which keep config and data.
+- `update-all` detects PostgreSQL databases whose collation no longer matches the system's after a glibc upgrade (PostgreSQL then refuses to create databases - BloodHound CE, Metasploit) and prints the fix in the summary. Only checks a running server, changes nothing.
+- README: "Make it yours" (fork, edit `tools/*.list`, every box follows the fork); Troubleshooting for BloodHound CE leftovers of an older install and the PostgreSQL collation mismatch.
+- bats tests for `go_arch`.
 
 ### Changed
-- **No more `gem` step** in `update-all` and no `libyaml-dev`/psych step in `setup.sh`: `sudo gem update` upgraded every system gem (and RubyGems itself) over Kali's packages. Ruby tools now come from apt (`evil-winrm`, `wpscan` in `apt.list`); a gem copy of an `apt.list` tool in `/var/lib/gems` is removed together with its `/usr/local/bin` launcher (also when gem leaves it behind), other gems are left alone. `setup.sh` steps renumbered 0-8.
-- Toolset: netexec, bloodyad, BloodHound CE (GUI) and `bloodhound-ce-python` from **apt**; impacket (dev), dploot (Kali ships 3.x vs 4.x) and git-dumper (not in Kali) from **pipx**. The legacy pipx `bloodhound` collector (BloodHound 4.x data) is removed. Docs no longer promise pipx tools that `setup.sh` never installed (netexec, bloodyad, dploot, git-dumper).
+- **No more `gem` step**: `sudo gem update` upgraded every system gem (and RubyGems itself) over Kali's packages. Ruby tools come from apt (`evil-winrm`, `wpscan`); a gem copy of an `apt.list` tool in `/var/lib/gems` is removed together with its `/usr/local/bin` launcher, other gems are left alone. `setup.sh` loses the `libyaml-dev`/psych step (steps now 0-8).
+- Toolset: netexec, bloodyad, evil-winrm, wpscan, BloodHound CE (GUI) and `bloodhound-ce-python` from **apt**; impacket (dev), dploot (Kali ships 3.x vs 4.x) and git-dumper (not in Kali) from **pipx**. The legacy pipx `bloodhound` collector (BloodHound 4.x data) is removed.
 - CI: `actions/checkout` v4 → v7 (v4 ran on the deprecated Node.js 20 runtime).
-- Landing page (`docs/`): `update-all` and tool-manager tables describe the v1.1.0 features.
+- README and landing page (`docs/`) describe the current behaviour: `setup.sh` steps, update steps, what gets removed.
 
 ### Fixed
-- `setup.sh` failed on a Kali without `pipx` (`pipx: command not found` at the impacket step): new step 0 installs missing prerequisites (`git curl python3 pipx zsh`). The psych gem update is skipped when Ruby is absent.
+- `setup.sh` failed on a Kali without `pipx` (`pipx: command not found` at the impacket step): new step 0 installs missing prerequisites (`git curl python3 pipx zsh`).
 - `setup.sh`: `((removed++))` returned 1 on the first removed impacket script, so `set -e` aborted the run.
+- Docs promised pipx tools that `setup.sh` never installed (netexec, bloodyad, dploot, git-dumper) - now declared in the manifests and installed.
 - Quick start: `git clone …/Kali-Setup` creates `Kali-Setup/`, so `cd kali-setup` failed - clone into `kali-setup` explicitly.
 - Troubleshooting: realign command uses `$KALI_SETUP_REPO` instead of a hard-coded clone path.
 
