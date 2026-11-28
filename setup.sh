@@ -133,7 +133,8 @@ section "5. APT + PIPX TOOLS (tools/apt.list, tools/pipx.list)"
 
 # Installs what is declared, removes obsolete pipx tools (e.g. legacy bloodhound) and
 # pipx copies of apt tools, reports undeclared pipx packages.
-bash "$SCRIPT_DIR/bin/pkg-sync.sh" || warn "pkg-sync reported errors (continuing)"
+NOTES="$(mktemp)"   # first-run hints of tools installed now, shown at the end
+KALI_SETUP_NOTES="$NOTES" bash "$SCRIPT_DIR/bin/pkg-sync.sh" || warn "pkg-sync reported errors (continuing)"
 
 info "Symlink check:"
 ls -la "$HOME/.local/bin/secretsdump.py" 2>/dev/null && \
@@ -255,6 +256,13 @@ echo ""
 warn "PER-USER install: update-all is wired into ~/.zshrc, config in ~/.config/kali-setup,"
 warn "and /opt/pentest-tools is owned by $USER. It is tied to THIS user account."
 warn "Recreate/switch the user and you lose it → back up ~/.config/kali-setup/ if it matters."
+
+if [[ -s "$NOTES" ]]; then
+    echo ""
+    info "Just installed - first run:"
+    sed 's/^/    · /' "$NOTES"
+fi
+rm -f "$NOTES"
 
 echo ""
 info "Setup complete. Reload your shell:"

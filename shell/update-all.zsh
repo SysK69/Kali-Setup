@@ -78,6 +78,7 @@ update-all() {
   # per-step status, printed as a summary at the end
   local -A _st
   local _reboot=""                                      # set by the apt step, shown in the summary
+  local _notes; _notes="$(mktemp)"                       # first-run hints of tools installed now
   local _order=(self tools apt pipx gem npm pip opt)
   _want(){ [[ -z "$only" || "$only" == *" $1 "* ]] }   # dynamic scope: sees $only
   _mark(){ _st[$1]="$2" }
@@ -140,7 +141,7 @@ update-all() {
     $_apt full-upgrade -y
     # tools declared in tools/apt.list that are missing (new box, or newly added to the list)
     if [[ -x "${KALI_SETUP_REPO:-}/bin/pkg-sync.sh" ]]; then
-      bash "$KALI_SETUP_REPO/bin/pkg-sync.sh" --apt || _mark apt warn
+      KALI_SETUP_NOTES="$_notes" bash "$KALI_SETUP_REPO/bin/pkg-sync.sh" --apt || _mark apt warn
     fi
     # full-upgrade (apt 3.0 solver, conservative) keeps back packages whose upgrade
     # requires installing NEW packages or removing others. Recover them with an explicit
@@ -185,7 +186,7 @@ update-all() {
       # manifests first (obsolete/duplicates out, missing in), then upgrade everything
       _mark pipx ok
       if [[ -x "${KALI_SETUP_REPO:-}/bin/pkg-sync.sh" ]]; then
-        bash "$KALI_SETUP_REPO/bin/pkg-sync.sh" --pipx || _mark pipx warn
+        KALI_SETUP_NOTES="$_notes" bash "$KALI_SETUP_REPO/bin/pkg-sync.sh" --pipx || _mark pipx warn
       fi
       pipx upgrade-all || _mark pipx warn
     fi
@@ -268,6 +269,12 @@ update-all() {
     esac
     printf "  %s %-6s %s\n" "$sym" "$s" "${_st[$s]}"
   done
+  if [[ -s "$_notes" ]]; then
+    echo ""
+    echo "  ➜ just installed - first run:"
+    sed 's/^/    · /' "$_notes"
+  fi
+  rm -f "$_notes"
   if [[ -n "$_reboot" ]]; then
     echo ""
     if _ua_is_wsl; then

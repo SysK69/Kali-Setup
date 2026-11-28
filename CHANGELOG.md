@@ -9,6 +9,7 @@ versioning follows [SemVer](https://semver.org/).
 ### Added
 - **apt and pipx manifests** (`tools/apt.list`, `tools/pipx.list`, per-machine `local.pipx.list`) handled by the new `bin/pkg-sync.sh`, called by `setup.sh` and `update-all`. Rule: **apt first**, pipx only when Kali lacks the tool or ships it clearly older (reason written in the manifest). It installs missing tools, removes obsolete pipx tools (`-name`) and pipx copies of apt tools, and lists undeclared pipx packages without removing them.
 - README "Make it yours": fork, edit `tools/*.list`, every box follows the fork.
+- First-run hints: `tools/apt.list` lines accept `package | hint`; when `setup.sh` or `update-all` installs that package, the hint is printed at the end of the run (e.g. how to start BloodHound CE and its default login). Not shown on upgrades, which keep config and data.
 - **ARM support**: `{arch}` placeholder in `release.list` globs, resolved to this machine's CPU in Go naming (`amd64`, `arm64`, `armv7`, `armv6`, `386`; override with `KALI_SETUP_ARCH`). `chisel` now uses it, so Raspberry Pi and Apple Silicon VMs get a working binary instead of the amd64 one.
 - **WSL support** in `update-all`: no kernel/reboot check against `/boot` (the kernel is Windows'), journal cleanup only when systemd runs, and the final notice says to restart WSL (`wsl --shutdown`) instead of rebooting.
 - CI `e2e` also runs on **arm64** (`ubuntu-24.04-arm` + arm64 `kali-rolling`); bats tests for `go_arch`.

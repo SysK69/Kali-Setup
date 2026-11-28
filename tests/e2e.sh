@@ -58,9 +58,12 @@ for p in netexec bloodyad bloodhound bloodhound-ce-python; do
   dpkg -s "$p" &>/dev/null && ok "apt: $p (tools/apt.list)" || ko "apt: $p missing"
 done
 
+grep -q 'bloodhound: sudo bloodhound-start' /tmp/setup.log && ok "first-run hint shown for freshly installed bloodhound" || ko "no first-run hint for bloodhound"
+
 step "setup.sh again (idempotent)"
 as_user bash -c "cd ~/kali-setup && USER=$U ./setup.sh" > /tmp/setup2.log 2>&1 && ok "second run exit 0" || { ko "second run failed"; tail -25 /tmp/setup2.log; }
 [[ "$(grep -c 'KALI_SETUP_REPO=' "$H/.zshrc")" -eq 1 ]] && ok "no duplicate wiring in ~/.zshrc" || ko "duplicate wiring in ~/.zshrc"
+grep -q 'bloodhound: sudo bloodhound-start' /tmp/setup2.log && ko "first-run hint repeated on an installed tool" || ok "no first-run hint when already installed"
 
 step "dirty pipx state: legacy bloodhound, bloodyad duplicate of apt, undeclared cowsay"
 for p in bloodhound bloodyad cowsay; do as_user pipx install -q "$p" >/dev/null 2>&1; done

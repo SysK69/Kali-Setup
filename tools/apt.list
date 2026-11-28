@@ -1,7 +1,9 @@
 # apt.list - SHARED tools taken from the Kali repos (apt)
 # Rule: apt first - Kali packages them, tests them and full-upgrade keeps them current.
 # A tool goes to pipx.list only when Kali lacks it or ships a clearly older version.
-# Format:  package   (one per line)
+# Format:  package [| first-run hint]
+#          the hint is shown at the end of setup.sh / update-all, only when the package
+#          was just installed (upgrades keep config and data, so no hint then)
 # - setup.sh / update-all install the missing ones
 # - a pipx copy with the SAME name is removed (duplicate: two versions, unclear which runs)
 # Empty lines and lines starting with # are ignored.
@@ -9,5 +11,5 @@
 netexec
 bloodyad
 # BloodHound CE: GUI (web) + its Python collector. Not the legacy pipx "bloodhound".
-bloodhound
+bloodhound | sudo bloodhound-start, wait a few minutes, open http://localhost:8080 - login admin/admin, set a new password (save it in a password manager)
 bloodhound-ce-python

@@ -19,6 +19,9 @@ LOCAL_DIR="${KALI_SETUP_LOCAL:-$HOME/.config/kali-setup}"
 SHARED_APT="$REPO_DIR/tools/apt.list"
 SHARED_PIPX="$REPO_DIR/tools/pipx.list"
 LOCAL_PIPX="$LOCAL_DIR/local.pipx.list"
+# first-run hints of freshly installed tools are appended here (setup.sh / update-all
+# show them at the end of the run); unset → printed inline
+NOTES_FILE="${KALI_SETUP_NOTES:-}"
 
 GRN='\033[0;32m'; YLW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 info(){ echo -e "${GRN}[+]${NC} $*"; }
@@ -50,18 +53,31 @@ pipx_entry(){
   printf '%s\t%s\n' "$name" "$spec"
 }
 
+note(){ if [[ -n "$NOTES_FILE" ]]; then printf '%s\n' "$*" >> "$NOTES_FILE"; else info "  → $*"; fi; }
+
+# apt.list line "package [| first-run hint]" → package names only
+apt_names(){ local line; while IFS= read -r line; do trim "${line%%|*}"; echo; done < <(read_manifest "$SHARED_APT"); }
+
 # ─── APT ─────────────────────────────────────────────────────────────────────
 sync_apt(){
   info "apt tools (tools/apt.list)"
   local -a missing=()
-  local pkg
-  while IFS= read -r pkg; do
+  local -A hint=()
+  local line pkg
+  while IFS= read -r line; do
+    pkg="$(trim "${line%%|*}")"
+    [[ "$line" == *"|"* ]] && hint[$pkg]="$(trim "${line#*|}")"
     apt_installed "$pkg" || missing+=("$pkg")
   done < <(read_manifest "$SHARED_APT")
   if [[ ${#missing[@]} -eq 0 ]]; then info "  all declared apt tools present"; return 0; fi
   info "  installing: ${missing[*]}"
   sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y -qq "${missing[@]}" \
     || { err "  apt install failed: ${missing[*]}"; return 1; }
+  # only on a fresh install: upgrades keep the tool's config and data
+  for pkg in "${missing[@]}"; do
+    [[ -n "${hint[$pkg]:-}" ]] && note "$pkg: ${hint[$pkg]}"
+  done
+  return 0
 }
 
 # ─── PIPX ────────────────────────────────────────────────────────────────────
@@ -95,7 +111,7 @@ sync_pipx(){
     if is_installed "$name" && apt_installed "$name"; then
       pipx uninstall "$name" >/dev/null && { removed[$name]=1; info "  - $name removed from pipx (duplicate of apt package)"; } || { err "  $name: uninstall failed"; rc=1; }
     fi
-  done < <(read_manifest "$SHARED_APT")
+  done < <(apt_names)
 
   # 3. declared: install the missing ones
   while IFS= read -r line; do

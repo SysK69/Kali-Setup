@@ -191,6 +191,8 @@ sudo chown -R "$USER": /opt/pentest-tools
 
 **Comando non trovato subito dopo `setup.sh`** - la shell corrente ha ancora il vecchio PATH. Apri una nuova shell o `source ~/.zshrc`; poi verifica con `echo $PATH | tr ':' '\n' | grep .local/bin`.
 
+**BloodHound CE** (installato da `tools/apt.list`): `sudo bloodhound-start`, aspetta qualche minuto, poi apri http://localhost:8080 - login `admin` / `admin` e imposta una nuova password al primo accesso. La configurazione di Neo4j/PostgreSQL è automatica (password Neo4j casuale in `/etc/bhapi/bhapi.json`); gli aggiornamenti conservano configurazione e dati. `sudo bloodhound-stop` quando hai finito. `setup.sh` / `update-all` stampano questo promemoria a fine run quando lo installano.
+
 **Manca un tool dichiarato (`secretsdump.py`, `nxc`…)** - lancia `update-all --only apt,pipx`: installa tutto ciò che dichiarano `tools/apt.list` / `tools/pipx.list`. Poi apri una nuova shell; `~/.local/bin` deve essere nel PATH (vedi sopra).
 
 ---
