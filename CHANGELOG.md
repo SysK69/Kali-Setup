@@ -6,6 +6,9 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- CI: `actions/checkout` v4 → v7 (v4 ran on the deprecated Node.js 20 runtime).
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
