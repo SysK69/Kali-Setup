@@ -92,6 +92,7 @@ One command, updates everything - and updates itself (step 1 is `git pull` of th
 - **Run a subset:** `update-all --only apt,npm` runs just those steps.
 - **Preview:** `update-all --dry-run` shows what the system upgrade *would* do, changing nothing.
 - **Release check:** the apt step flags a newer Kali release when one is out.
+- **PostgreSQL check:** after a glibc upgrade, databases with an outdated collation are listed in the summary with the fix (nothing is changed automatically).
 - **Reboot:** when a new kernel or updated libraries need it, the summary ends with `⚠ REBOOT Kali to finish the update`. `update-all` never reboots by itself.
 - Full help: `update-all --help`.
 
@@ -191,6 +192,23 @@ sudo chown -R "$USER": /opt/pentest-tools
 **Command not found right after `setup.sh`** - the current shell still has the old PATH. Open a new shell or `source ~/.zshrc`; then check `echo $PATH | tr ':' '\n' | grep .local/bin`.
 
 **BloodHound CE** (installed from `tools/apt.list`): `sudo bloodhound-start`, wait a few minutes, then open http://localhost:8080 - login `admin` / `admin` and set a new password on first login. The Neo4j/PostgreSQL setup is automatic (random Neo4j password in `/etc/bhapi/bhapi.json`); upgrades keep config and data. `sudo bloodhound-stop` when done. `setup.sh` / `update-all` print this reminder at the end of the run that installs it.
+
+**BloodHound CE asks `Neo4j user [neo4j]:`** - Neo4j data and `/etc/bhapi/bhapi.json` left over from an older BloodHound install hold a different password (`apt remove` keeps both). Clean restart - **deletes all BloodHound/Neo4j data**:
+```zsh
+sudo bloodhound-stop; sudo neo4j stop
+sudo rm -rf /etc/neo4j/data/databases /etc/neo4j/data/transactions
+sudo -u postgres dropdb --if-exists bloodhound
+sudo apt purge -y bloodhound
+update-all          # reinstalls it from tools/apt.list
+sudo bloodhound-start
+```
+
+**PostgreSQL: `collation version mismatch` / `template database "template1" has a collation version mismatch`** - glibc was upgraded and PostgreSQL refuses to create databases until its indexes are rebuilt (BloodHound CE, Metasploit). `update-all` detects it and prints this fix, which deletes nothing:
+```zsh
+for db in $(sudo -u postgres psql -Atc "SELECT datname FROM pg_database WHERE datallowconn"); do
+  sudo -u postgres psql -d "$db" -c "REINDEX DATABASE \"$db\"" -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"
+done
+```
 
 **A declared tool is missing (`secretsdump.py`, `nxc`…)** - run `update-all --only apt,pipx`: it installs whatever `tools/apt.list` / `tools/pipx.list` declare. Then open a new shell; `~/.local/bin` must be in PATH (see above).
 

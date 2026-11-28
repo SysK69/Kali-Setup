@@ -76,6 +76,12 @@ gem install --no-document evil-winrm > /tmp/gem.log 2>&1 || true
 cp /usr/local/bin/evil-winrm /usr/local/bin/wpscan 2>/dev/null && sed -i 's/evil-winrm/wpscan/g' /usr/local/bin/wpscan
 [[ -f /usr/local/bin/wpscan ]] && ok "orphan wpscan gem launcher seeded" || ko "could not seed the wpscan launcher"
 
+step "stale PostgreSQL collation (as after a glibc upgrade)"
+read -r pgv pgc _ < <(pg_lsclusters -h | head -1)
+pg_ctlcluster --skip-systemctl-redirect "$pgv" "$pgc" start >/dev/null 2>&1 || true
+su postgres -c "psql -qc \"UPDATE pg_database SET datcollversion = '0.1' WHERE datname = 'template1'\"" >/dev/null 2>&1 \
+  && ok "template1 collation version faked" || ko "could not fake the collation version"
+
 step "update-all"
 as_user zsh -ic 'update-all' > /tmp/update.log 2>&1 || true
 pipx_has bloodhound && ko "legacy pipx bloodhound still there" || ok "legacy pipx bloodhound removed"
@@ -86,9 +92,10 @@ ls /var/lib/gems/*/specifications/evil-winrm-[0-9]*.gemspec &>/dev/null && ko "e
 [[ -e /usr/local/bin/evil-winrm ]] && ko "/usr/local/bin/evil-winrm still shadows the apt one" || ok "evil-winrm resolves to the apt package"
 [[ -e /usr/local/bin/wpscan ]] && ko "orphan /usr/local/bin/wpscan launcher still there" || ok "orphan wpscan launcher removed"
 grep -q '^\[gem\]' /tmp/update.log && ko "update-all still has a gem step" || ok "no gem step in update-all"
+grep -q 'PostgreSQL collation outdated after a glibc upgrade in: template1' /tmp/update.log && ok "stale PostgreSQL collation reported with the fix" || ko "stale PostgreSQL collation not reported"
 sed -n '/=== summary ===/,$p' /tmp/update.log
 if grep -q '=== summary ===' /tmp/update.log; then
-  bad="$(sed -n '/=== summary ===/,$p' /tmp/update.log | grep -E '^  ⚠ ' || true)"
+  bad="$(sed -n '/=== summary ===/,$p' /tmp/update.log | grep -E '^  ⚠ (self|tools|apt|pipx|npm|pip|opt) ' || true)"
   [[ -z "$bad" ]] && ok "update-all: no step in warn" || { ko "update-all: steps in warn"; tail -40 /tmp/update.log; }
 else
   ko "update-all: no summary - last lines:"; tail -40 /tmp/update.log

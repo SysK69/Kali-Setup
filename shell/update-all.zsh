@@ -16,6 +16,16 @@ _ua_kali_release() {
   fi
 }
 
+# PostgreSQL databases whose collation version no longer matches the system's: after a
+# glibc upgrade (rolling Kali) PostgreSQL refuses to create databases from template1
+# (BloodHound CE, Metasploit setup fail). Only checks a RUNNING server; changes nothing.
+_ua_pg_stale_collation() {
+  command -v psql >/dev/null 2>&1 || return 0
+  sudo -n -u postgres psql -Atqc "SELECT 1" >/dev/null 2>&1 || return 0   # not running
+  sudo -n -u postgres psql -Atqc "SELECT datname FROM pg_database WHERE datallowconn
+    AND datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)" 2>/dev/null | tr '\n' ' '
+}
+
 # Kali under WSL (Windows): the kernel comes from Windows, not from /boot, and a
 # "reboot" means restarting the WSL VM.
 _ua_is_wsl() { [[ -n "${WSL_DISTRO_NAME:-}" ]] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null }
@@ -90,6 +100,7 @@ update-all() {
   # per-step status, printed as a summary at the end
   local -A _st
   local _reboot=""                                      # set by the apt step, shown in the summary
+  local _pgdbs=""                                       # PostgreSQL dbs with a stale collation
   local _notes; _notes="$(mktemp)"                       # first-run hints of tools installed now
   local _order=(self tools apt pipx npm pip opt)
   _want(){ [[ -z "$only" || "$only" == *" $1 "* ]] }   # dynamic scope: sees $only
@@ -186,6 +197,8 @@ update-all() {
       _reboot="updated system libraries/services (/run/reboot-required)"
       echo "  ⚠ reboot required (/run/reboot-required)"
     fi
+    _pgdbs="$(_ua_pg_stale_collation)"
+    [[ -n "$_pgdbs" ]] && echo "  ⚠ PostgreSQL collation outdated (glibc upgrade) in: $_pgdbs- fix shown in the summary"
     _ua_kali_release
   fi
 
@@ -280,6 +293,12 @@ update-all() {
     sed 's/^/    · /' "$_notes"
   fi
   rm -f "$_notes"
+  if [[ -n "$_pgdbs" ]]; then
+    echo ""
+    echo "  ⚠ PostgreSQL collation outdated after a glibc upgrade in: ${_pgdbs% }"
+    echo "    new databases fail until fixed (BloodHound CE, Metasploit). Fix (rebuilds indexes, deletes nothing):"
+    echo '    for db in $(sudo -u postgres psql -Atc "SELECT datname FROM pg_database WHERE datallowconn"); do sudo -u postgres psql -d "$db" -c "REINDEX DATABASE \"$db\"" -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"; done'
+  fi
   if [[ -n "$_reboot" ]]; then
     echo ""
     if _ua_is_wsl; then

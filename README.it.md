@@ -92,6 +92,7 @@ Un comando, aggiorna tutto - e aggiorna sé stesso (step 1 = `git pull` di quest
 - **Sottoinsieme:** `update-all --only apt,npm` esegue solo quegli step.
 - **Anteprima:** `update-all --dry-run` mostra cosa *farebbe* l'upgrade, senza toccare nulla.
 - **Check release:** lo step apt segnala una nuova release Kali quando esce.
+- **Controllo PostgreSQL:** dopo un aggiornamento di glibc, i database con collation non aggiornata compaiono nel riepilogo insieme alla correzione (nulla viene modificato in automatico).
 - **Riavvio:** quando un nuovo kernel o librerie aggiornate lo richiedono, il riepilogo finisce con `⚠ REBOOT Kali to finish the update`. `update-all` non riavvia mai da solo.
 - Aiuto completo: `update-all --help`.
 
@@ -191,6 +192,23 @@ sudo chown -R "$USER": /opt/pentest-tools
 **Comando non trovato subito dopo `setup.sh`** - la shell corrente ha ancora il vecchio PATH. Apri una nuova shell o `source ~/.zshrc`; poi verifica con `echo $PATH | tr ':' '\n' | grep .local/bin`.
 
 **BloodHound CE** (installato da `tools/apt.list`): `sudo bloodhound-start`, aspetta qualche minuto, poi apri http://localhost:8080 - login `admin` / `admin` e imposta una nuova password al primo accesso. La configurazione di Neo4j/PostgreSQL è automatica (password Neo4j casuale in `/etc/bhapi/bhapi.json`); gli aggiornamenti conservano configurazione e dati. `sudo bloodhound-stop` quando hai finito. `setup.sh` / `update-all` stampano questo promemoria a fine run quando lo installano.
+
+**BloodHound CE chiede `Neo4j user [neo4j]:`** - i dati di Neo4j e `/etc/bhapi/bhapi.json` rimasti da un'installazione precedente di BloodHound hanno una password diversa (`apt remove` li conserva entrambi). Ripartenza pulita - **cancella tutti i dati di BloodHound/Neo4j**:
+```zsh
+sudo bloodhound-stop; sudo neo4j stop
+sudo rm -rf /etc/neo4j/data/databases /etc/neo4j/data/transactions
+sudo -u postgres dropdb --if-exists bloodhound
+sudo apt purge -y bloodhound
+update-all          # lo reinstalla da tools/apt.list
+sudo bloodhound-start
+```
+
+**PostgreSQL: `collation version mismatch` / `template database "template1" has a collation version mismatch`** - glibc è stata aggiornata e PostgreSQL rifiuta di creare database finché i suoi indici non vengono ricostruiti (BloodHound CE, Metasploit). `update-all` se ne accorge e stampa questa correzione, che non cancella nulla:
+```zsh
+for db in $(sudo -u postgres psql -Atc "SELECT datname FROM pg_database WHERE datallowconn"); do
+  sudo -u postgres psql -d "$db" -c "REINDEX DATABASE \"$db\"" -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"
+done
+```
 
 **Manca un tool dichiarato (`secretsdump.py`, `nxc`…)** - lancia `update-all --only apt,pipx`: installa tutto ciò che dichiarano `tools/apt.list` / `tools/pipx.list`. Poi apri una nuova shell; `~/.local/bin` deve essere nel PATH (vedi sopra).
 
