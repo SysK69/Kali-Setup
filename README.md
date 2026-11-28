@@ -49,20 +49,22 @@ root@kali:~# update-all        # keep it fresh, forever
 - **Idempotent** - safe to re-run; each step only does what's missing
 - **Single source of truth** - one place per thing, no copies that drift apart
 - **Multi-host** - the repo is the shared truth; every box aligns via `git pull`
-- **Non-destructive** - nothing is removed without an explicit confirmation
+- **Removes only what's declared** - obsolete tools and duplicates listed in the manifests go automatically; anything undeclared is only reported, and `/opt/pentest-tools` cleanup always asks
 
 <details>
 <summary><code>setup.sh</code> steps</summary>
 
 ```diff
++ [0] PREREQS    installs missing git · curl · python3 · pipx · zsh
 + [1] AUDIT      PATH, pipx, apt pentest tools
 + [2] FIX PATH   removes venvs · ~/.local/bin before /usr/bin
 - [3] PURGE      crackmapexec · dirbuster · zenmap · wfuzz
-+ [4] IMPACKET   cleans real scripts · reinstalls via pipx (fortra/impacket)
-- [5] LEGACY     removes old bloodhound pipx
+- [4] IMPACKET   cleans real (non-pipx) impacket scripts from ~/.local/bin
++ [5] TOOLS      apt.list + pipx.list · obsolete/duplicate pipx tools out
 + [6] DEPS       libyaml-dev (fixes gem psych)
-+ [7] TOOLS      creates /opt/pentest-tools · installs from manifests · scaffolds local lists
++ [7] /opt       creates /opt/pentest-tools · git + release tools · scaffolds local lists
 + [8] ARM        wires update-all into ~/.zshrc
++ [9] CHECK      final state: python3, impacket, pipx tools, PATH
 ```
 Every step is guarded and skips what's already fine. Safe to re-run.
 </details>
@@ -176,7 +178,7 @@ The manifests in `tools/` are **my** toolset - a working example, not a fixed li
 
 **`⚠ kali-setup: pull skipped` / `upstream history was rewritten`** - the repo history on GitHub was squashed, so the local clone has no commit in common with it.
 - `update-all` fixes this by itself: if the clone has no local changes, it realigns to GitHub and keeps the old history in a `backup/pre-rewrite-*` tag.
-- Older clones (from before this check) or clones with local changes: realign once by hand (save your local changes first):
+- If it can't realign (local changes, or a clone whose `update-all` lacks this check): realign by hand (save your local changes first):
   ```zsh
   git -C "$KALI_SETUP_REPO" fetch && git -C "$KALI_SETUP_REPO" reset --hard origin/main
   ```
@@ -189,7 +191,7 @@ sudo chown -R "$USER": /opt/pentest-tools
 
 **Command not found right after `setup.sh`** - the current shell still has the old PATH. Open a new shell or `source ~/.zshrc`; then check `echo $PATH | tr ':' '\n' | grep .local/bin`.
 
-**impacket scripts not found (`secretsdump.py`…)** - impacket is installed via pipx. Check with `pipx list | grep impacket`; if missing, `pipx install impacket`, then `pipx ensurepath` and open a new shell.
+**A declared tool is missing (`secretsdump.py`, `nxc`…)** - run `update-all --only apt,pipx`: it installs whatever `tools/apt.list` / `tools/pipx.list` declare. Then open a new shell; `~/.local/bin` must be in PATH (see above).
 
 ---
 

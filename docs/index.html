@@ -162,20 +162,21 @@
       <div class="card"><h3>🧹 setup.sh</h3>cleans up + configures a Kali (PATH, duplicates, impacket, deps, tools). <span class="c-d">Once, on a new machine.</span></div>
       <div class="card"><h3>🔄 update-all</h3>updates <i>everything</i> (system + tools + the repo itself) in one command. <span class="c-d">Weekly / pre-engagement.</span></div>
       <div class="card"><h3>📦 tools-sync</h3>manages <code>/opt/pentest-tools</code> from declarative manifests. <span class="c-d">Inside update-all, or by hand.</span></div>
-      <div class="card"><h3>⚙ philosophy</h3>declarative · idempotent · single source of truth · multi-host · non-destructive by default.</div>
+      <div class="card"><h3>⚙ philosophy</h3>declarative · idempotent · single source of truth · multi-host · removes only what the manifests declare obsolete.</div>
     </div>
   </section>
 
   <section>
     <h2>setup.sh --steps</h2>
     <div class="steps">
+      <div class="step"><div class="n">00</div><div><b>PREREQS</b> - installs missing git · curl · python3 · pipx · zsh</div></div>
       <div class="step"><div class="n">01</div><div><b>AUDIT</b> - initial state: PATH, pipx, apt pentest tools</div></div>
       <div class="step"><div class="n">02</div><div><b>FIX PATH</b> - removes venvs from PATH · <code>~/.local/bin</code> before <code>/usr/bin</code></div></div>
       <div class="step rm"><div class="n">03</div><div><b>PURGE</b> - crackmapexec · dirbuster · zenmap · wfuzz (obsolete apt)</div></div>
-      <div class="step"><div class="n">04</div><div><b>IMPACKET</b> - cleans real scripts · reinstalls via pipx from <code>fortra/impacket</code></div></div>
-      <div class="step rm"><div class="n">05</div><div><b>LEGACY</b> - removes old bloodhound pipx</div></div>
+      <div class="step rm"><div class="n">04</div><div><b>IMPACKET</b> - cleans real (non-pipx) impacket scripts from <code>~/.local/bin</code></div></div>
+      <div class="step"><div class="n">05</div><div><b>TOOLS</b> - <code>apt.list</code> + <code>pipx.list</code> · obsolete/duplicate pipx tools out</div></div>
       <div class="step"><div class="n">06</div><div><b>DEPS</b> - libyaml-dev (fixes gem psych)</div></div>
-      <div class="step"><div class="n">07</div><div><b>TOOLS</b> - creates <code>/opt/pentest-tools</code> · installs tools from manifests · scaffolds local lists</div></div>
+      <div class="step"><div class="n">07</div><div><b>/OPT</b> - creates <code>/opt/pentest-tools</code> · git + release tools · scaffolds local lists</div></div>
       <div class="step"><div class="n">08</div><div><b>ARM</b> - wires update-all into <code>~/.zshrc</code> (source-based auto-sync)</div></div>
     </div>
   </section>

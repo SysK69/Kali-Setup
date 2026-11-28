@@ -49,20 +49,22 @@ root@kali:~# update-all        # keep it fresh, forever
 - **Idempotente** - rilanciabile in sicurezza; ogni step fa solo ciò che manca
 - **Single source of truth** - un posto per ogni cosa, niente copie che divergono
 - **Multi-host** - il repo è la verità condivisa; ogni macchina si allinea con `git pull`
-- **Non distruttivo** - niente viene rimosso senza conferma esplicita
+- **Rimuove solo ciò che è dichiarato** - i tool obsoleti e i doppioni indicati nei manifesti vengono tolti in automatico; ciò che non è dichiarato viene solo segnalato, e la pulizia di `/opt/pentest-tools` chiede sempre conferma
 
 <details>
 <summary>step di <code>setup.sh</code></summary>
 
 ```diff
++ [0] PREREQS    installa i mancanti tra git · curl · python3 · pipx · zsh
 + [1] AUDIT      PATH, pipx, apt pentest tools
 + [2] FIX PATH   rimuove venv · ~/.local/bin davanti a /usr/bin
 - [3] PURGE      crackmapexec · dirbuster · zenmap · wfuzz
-+ [4] IMPACKET   pulisce script reali · reinstalla via pipx (fortra/impacket)
-- [5] LEGACY     rimuove bloodhound pipx vecchio
+- [4] IMPACKET   pulisce gli script impacket reali (non pipx) da ~/.local/bin
++ [5] TOOLS      apt.list + pipx.list · fuori i tool pipx obsoleti/doppioni
 + [6] DEPS       libyaml-dev (fix gem psych)
-+ [7] TOOLS      crea /opt/pentest-tools · installa dai manifesti · scaffold liste locali
++ [7] /opt       crea /opt/pentest-tools · tool git + release · scaffold liste locali
 + [8] ARM        collega update-all a ~/.zshrc
++ [9] CHECK      stato finale: python3, impacket, tool pipx, PATH
 ```
 Ogni step è guardato e salta ciò che è già a posto. Rilanciabile senza danni.
 </details>
@@ -176,7 +178,7 @@ I manifesti in `tools/` sono il **mio** set di tool - un esempio funzionante, no
 
 **`⚠ kali-setup: pull skipped` / `upstream history was rewritten`** - la storia del repo su GitHub è stata schiacciata (squash), quindi il clone locale non ha più commit in comune.
 - `update-all` lo sistema da solo: se il clone non ha modifiche locali, si riallinea a GitHub e conserva la vecchia storia in un tag `backup/pre-rewrite-*`.
-- Clone vecchi (precedenti a questo controllo) o con modifiche locali: riallinea una volta a mano (salva prima le modifiche locali):
+- Se non riesce a riallinearsi (modifiche locali, o un clone il cui `update-all` non ha questo controllo): riallinea a mano (salva prima le modifiche locali):
   ```zsh
   git -C "$KALI_SETUP_REPO" fetch && git -C "$KALI_SETUP_REPO" reset --hard origin/main
   ```
@@ -189,7 +191,7 @@ sudo chown -R "$USER": /opt/pentest-tools
 
 **Comando non trovato subito dopo `setup.sh`** - la shell corrente ha ancora il vecchio PATH. Apri una nuova shell o `source ~/.zshrc`; poi verifica con `echo $PATH | tr ':' '\n' | grep .local/bin`.
 
-**Script impacket non trovati (`secretsdump.py`…)** - impacket è installato via pipx. Controlla con `pipx list | grep impacket`; se manca, `pipx install impacket`, poi `pipx ensurepath` e apri una nuova shell.
+**Manca un tool dichiarato (`secretsdump.py`, `nxc`…)** - lancia `update-all --only apt,pipx`: installa tutto ciò che dichiarano `tools/apt.list` / `tools/pipx.list`. Poi apri una nuova shell; `~/.local/bin` deve essere nel PATH (vedi sopra).
 
 ---
 
