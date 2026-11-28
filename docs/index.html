@@ -159,7 +159,7 @@
   <section>
     <h2>the 3 pillars</h2>
     <div class="grid2">
-      <div class="card"><h3>🧹 setup.sh</h3>cleans up + configures a Kali (PATH, duplicates, impacket, deps, tools). <span class="c-d">Once, on a new machine.</span></div>
+      <div class="card"><h3>🧹 setup.sh</h3>cleans up + configures a Kali (PATH, duplicates, impacket, tools). <span class="c-d">Once, on a new machine.</span></div>
       <div class="card"><h3>🔄 update-all</h3>updates <i>everything</i> (system + tools + the repo itself) in one command. <span class="c-d">Weekly / pre-engagement.</span></div>
       <div class="card"><h3>📦 tools-sync</h3>manages <code>/opt/pentest-tools</code> from declarative manifests. <span class="c-d">Inside update-all, or by hand.</span></div>
       <div class="card"><h3>⚙ philosophy</h3>declarative · idempotent · single source of truth · multi-host · removes only what the manifests declare obsolete.</div>
@@ -175,9 +175,8 @@
       <div class="step rm"><div class="n">03</div><div><b>PURGE</b> - crackmapexec · dirbuster · zenmap · wfuzz (obsolete apt)</div></div>
       <div class="step rm"><div class="n">04</div><div><b>IMPACKET</b> - cleans real (non-pipx) impacket scripts from <code>~/.local/bin</code></div></div>
       <div class="step"><div class="n">05</div><div><b>TOOLS</b> - <code>apt.list</code> + <code>pipx.list</code> · obsolete/duplicate pipx tools out</div></div>
-      <div class="step"><div class="n">06</div><div><b>DEPS</b> - libyaml-dev (fixes gem psych)</div></div>
-      <div class="step"><div class="n">07</div><div><b>/OPT</b> - creates <code>/opt/pentest-tools</code> · git + release tools · scaffolds local lists</div></div>
-      <div class="step"><div class="n">08</div><div><b>ARM</b> - wires update-all into <code>~/.zshrc</code> (source-based auto-sync)</div></div>
+      <div class="step"><div class="n">06</div><div><b>/OPT</b> - creates <code>/opt/pentest-tools</code> · git + release tools · scaffolds local lists</div></div>
+      <div class="step"><div class="n">07</div><div><b>ARM</b> - wires update-all into <code>~/.zshrc</code> (source-based auto-sync)</div></div>
     </div>
   </section>
 
@@ -190,10 +189,9 @@
       <tr><td>2</td><td><code>tools-sync</code></td><td>/opt/pentest-tools from manifests (git + release, shared + local)</td></tr>
       <tr><td>3</td><td><code>apt</code></td><td>system packages + full-upgrade · recovers kept-back · auto-cleanup (old kernels, apt cache, journal) · no-prompt service restarts · reboot notice in the summary</td></tr>
       <tr><td>4</td><td><code>pipx</code></td><td>Python tools from tools/pipx.list (impacket dev, dploot, git-dumper) · obsolete/duplicates removed</td></tr>
-      <tr><td>5</td><td><code>gem</code></td><td>Ruby tools (evil-winrm)</td></tr>
-      <tr><td>6</td><td><code>npm</code></td><td>global Node.js tools (from local npm.list)</td></tr>
-      <tr><td>7</td><td><code>pip --user</code></td><td>Python libraries (from local pip.list)</td></tr>
-      <tr><td>8</td><td><code>/opt</code></td><td>manual clones in /opt/pentest-tools/ (not in the manifests)</td></tr>
+      <tr><td>5</td><td><code>npm</code></td><td>global Node.js tools (from local npm.list)</td></tr>
+      <tr><td>6</td><td><code>pip --user</code></td><td>Python libraries (from local pip.list)</td></tr>
+      <tr><td>7</td><td><code>/opt</code></td><td>manual clones in /opt/pentest-tools/ (not in the manifests)</td></tr>
     </table>
   </section>
 
@@ -239,9 +237,8 @@
   <section>
     <h2>rules_of_engagement</h2>
     <div class="grid2">
-      <div class="card"><h3>apt</h3><b>first choice</b>: Kali-packaged tools (netexec, bloodyad, BloodHound CE) - tools/apt.list</div>
+      <div class="card"><h3>apt</h3><b>first choice</b>: Kali-packaged tools (netexec, bloodyad, evil-winrm, wpscan, BloodHound CE) - tools/apt.list</div>
       <div class="card"><h3>pipx</h3>only when Kali lacks the tool or ships it clearly older (impacket dev, dploot, git-dumper) - never both</div>
-      <div class="card"><h3>gem</h3>Ruby tools (evil-winrm)</div>
       <div class="card"><h3>npm install -g</h3>global Node.js tools - <code>--include=optional</code> + <code>--allow-scripts</code> on npm ≥11</div>
       <div class="card"><h3>/opt/pentest-tools/</h3>manual / git / release tools, managed by tools-sync</div>
       <div class="card"><h3>canonical PATH</h3><code>~/.local/bin → ~/.npm-global/bin → /usr/local/bin → /usr/bin</code><br><span class="warn">never venvs/*/bin in PATH</span></div>

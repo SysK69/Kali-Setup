@@ -6,7 +6,7 @@
 #
 # Usage:
 #   pkg-sync.sh            apt + pipx
-#   pkg-sync.sh --apt      install missing apt.list packages
+#   pkg-sync.sh --apt      install missing apt.list packages, remove gem copies of them
 #   pkg-sync.sh --pipx     pipx: remove obsolete/duplicate, install missing, report undeclared
 #   pkg-sync.sh --help
 
@@ -80,6 +80,30 @@ sync_apt(){
   return 0
 }
 
+# ─── GEM DUPLICATES ──────────────────────────────────────────────────────────
+# A tool in apt.list that is ALSO a gem in /var/lib/gems (gem install / gem update) wins
+# in PATH via /usr/local/bin and shadows the Kali package: remove that gem copy.
+# Debian's own gems live in /usr/share/rubygems-integration and are never touched;
+# other gems are left alone (other software may need them).
+dedup_gems(){
+  local name spec dir rc=0
+  while IFS= read -r name; do
+    apt_installed "$name" || continue
+    for spec in /var/lib/gems/*/specifications/"$name"-[0-9]*.gemspec; do
+      [[ -f "$spec" ]] || continue
+      dir="$(dirname "$(dirname "$spec")")"
+      # -n: executables of /var/lib/gems gems are in /usr/local/bin (Debian's rubygems)
+      if sudo gem uninstall -a -x -I --install-dir "$dir" -n /usr/local/bin "$name" >/dev/null 2>&1; then
+        info "  - $name removed from gems (duplicate of apt package)"
+      else
+        err "  $name: gem uninstall failed"; rc=1
+      fi
+      break
+    done
+  done < <(apt_names)
+  return $rc
+}
+
 # ─── PIPX ────────────────────────────────────────────────────────────────────
 sync_pipx(){
   info "pipx tools (tools/pipx.list + local.pipx.list)"
@@ -142,9 +166,9 @@ usage(){ awk 'NR>1{ if($0 ~ /^#/){sub(/^# ?/,"");print} else exit }' "$0"; }
 main(){
   case "${1:-}" in
     --help|-h) usage; exit 0 ;;
-    --apt)     sync_apt; exit $? ;;
+    --apt)     local rc=0; sync_apt || rc=1; dedup_gems || rc=1; exit $rc ;;
     --pipx)    sync_pipx; exit $? ;;
-    "")        local rc=0; sync_apt || rc=1; sync_pipx || rc=1; exit $rc ;;
+    "")        local rc=0; sync_apt || rc=1; dedup_gems || rc=1; sync_pipx || rc=1; exit $rc ;;
     *) err "unknown option: $1"; usage; exit 1 ;;
   esac
 }

@@ -159,7 +159,7 @@
   <section>
     <h2>i 3 pilastri</h2>
     <div class="grid2">
-      <div class="card"><h3>🧹 setup.sh</h3>bonifica + configura una Kali (PATH, duplicati, impacket, deps, tool). <span class="c-d">Una volta, su macchina nuova.</span></div>
+      <div class="card"><h3>🧹 setup.sh</h3>bonifica + configura una Kali (PATH, duplicati, impacket, tool). <span class="c-d">Una volta, su macchina nuova.</span></div>
       <div class="card"><h3>🔄 update-all</h3>aggiorna <i>tutto</i> (sistema + tool + repo stesso) in un comando. <span class="c-d">Settimanale / pre-engagement.</span></div>
       <div class="card"><h3>📦 tools-sync</h3>gestisce <code>/opt/pentest-tools</code> da manifesti dichiarativi. <span class="c-d">Dentro update-all, o a mano.</span></div>
       <div class="card"><h3>⚙ filosofia</h3>dichiarativo · idempotente · single source of truth · multi-host · rimuove solo ciò che i manifesti dichiarano obsoleto.</div>
@@ -175,9 +175,8 @@
       <div class="step rm"><div class="n">03</div><div><b>PURGE</b> - crackmapexec · dirbuster · zenmap · wfuzz (apt obsoleti)</div></div>
       <div class="step rm"><div class="n">04</div><div><b>IMPACKET</b> - pulisce gli script impacket reali (non pipx) da <code>~/.local/bin</code></div></div>
       <div class="step"><div class="n">05</div><div><b>TOOLS</b> - <code>apt.list</code> + <code>pipx.list</code> · fuori i tool pipx obsoleti/doppioni</div></div>
-      <div class="step"><div class="n">06</div><div><b>DEPS</b> - libyaml-dev (fix gem psych)</div></div>
-      <div class="step"><div class="n">07</div><div><b>/OPT</b> - crea <code>/opt/pentest-tools</code> · tool git + release · scaffold liste locali</div></div>
-      <div class="step"><div class="n">08</div><div><b>ARM</b> - collega update-all a <code>~/.zshrc</code> (source-based auto-sync)</div></div>
+      <div class="step"><div class="n">06</div><div><b>/OPT</b> - crea <code>/opt/pentest-tools</code> · tool git + release · scaffold liste locali</div></div>
+      <div class="step"><div class="n">07</div><div><b>ARM</b> - collega update-all a <code>~/.zshrc</code> (source-based auto-sync)</div></div>
     </div>
   </section>
 
@@ -190,10 +189,9 @@
       <tr><td>2</td><td><code>tools-sync</code></td><td>/opt/pentest-tools dai manifesti (git + release, condivisi + locali)</td></tr>
       <tr><td>3</td><td><code>apt</code></td><td>pacchetti sistema + full-upgrade · recupera i kept-back · pulizia automatica (vecchi kernel, cache apt, journal) · riavvio servizi senza domande · avviso reboot nel riepilogo</td></tr>
       <tr><td>4</td><td><code>pipx</code></td><td>tool Python da tools/pipx.list (impacket dev, dploot, git-dumper) · obsoleti/doppioni rimossi</td></tr>
-      <tr><td>5</td><td><code>gem</code></td><td>tool Ruby (evil-winrm)</td></tr>
-      <tr><td>6</td><td><code>npm</code></td><td>tool Node.js globali (da npm.list locale)</td></tr>
-      <tr><td>7</td><td><code>pip --user</code></td><td>librerie Python (da pip.list locale)</td></tr>
-      <tr><td>8</td><td><code>/opt</code></td><td>cloni manuali in /opt/pentest-tools/ (non nei manifesti)</td></tr>
+      <tr><td>5</td><td><code>npm</code></td><td>tool Node.js globali (da npm.list locale)</td></tr>
+      <tr><td>6</td><td><code>pip --user</code></td><td>librerie Python (da pip.list locale)</td></tr>
+      <tr><td>7</td><td><code>/opt</code></td><td>cloni manuali in /opt/pentest-tools/ (non nei manifesti)</td></tr>
     </table>
   </section>
 
@@ -239,9 +237,8 @@
   <section>
     <h2>rules_of_engagement</h2>
     <div class="grid2">
-      <div class="card"><h3>apt</h3><b>prima scelta</b>: tool pacchettizzati da Kali (netexec, bloodyad, BloodHound CE) - tools/apt.list</div>
+      <div class="card"><h3>apt</h3><b>prima scelta</b>: tool pacchettizzati da Kali (netexec, bloodyad, evil-winrm, wpscan, BloodHound CE) - tools/apt.list</div>
       <div class="card"><h3>pipx</h3>solo se Kali non ha il tool o ne ha una versione chiaramente vecchia (impacket dev, dploot, git-dumper) - mai entrambi</div>
-      <div class="card"><h3>gem</h3>tool Ruby (evil-winrm)</div>
       <div class="card"><h3>npm install -g</h3>tool Node.js globali - <code>--include=optional</code> + <code>--allow-scripts</code> su npm ≥11</div>
       <div class="card"><h3>/opt/pentest-tools/</h3>tool manuali / git / release, gestiti da tools-sync</div>
       <div class="card"><h3>canonical PATH</h3><code>~/.local/bin → ~/.npm-global/bin → /usr/local/bin → /usr/bin</code><br><span class="warn">mai venvs/*/bin nel PATH</span></div>

@@ -54,7 +54,7 @@ pipx_has() { as_user pipx list --short 2>/dev/null | awk '{print $1}' | grep -qx
 for t in impacket dploot git-dumper; do
   pipx_has "$t" && ok "pipx: $t (tools/pipx.list)" || ko "pipx: $t missing"
 done
-for p in netexec bloodyad bloodhound bloodhound-ce-python; do
+for p in netexec bloodyad evil-winrm wpscan bloodhound bloodhound-ce-python; do
   dpkg -s "$p" &>/dev/null && ok "apt: $p (tools/apt.list)" || ko "apt: $p missing"
 done
 
@@ -68,6 +68,10 @@ grep -q 'bloodhound: sudo bloodhound-start' /tmp/setup2.log && ko "first-run hin
 step "dirty pipx state: legacy bloodhound, bloodyad duplicate of apt, undeclared cowsay"
 for p in bloodhound bloodyad cowsay; do as_user pipx install -q "$p" >/dev/null 2>&1; done
 pipx_has bloodhound && pipx_has bloodyad && pipx_has cowsay && ok "dirty state seeded" || ko "could not seed dirty state"
+# gem copy of an apt tool (what `sudo gem install/update` leaves): shadows /usr/bin via /usr/local/bin
+apt-get install -y -qq ruby-dev build-essential >/dev/null   # native extensions of the seed gem only
+gem install --no-document evil-winrm > /tmp/gem.log 2>&1 || true
+[[ -x /usr/local/bin/evil-winrm ]] && ok "gem duplicate of evil-winrm seeded" || { ko "could not seed the evil-winrm gem"; tail -15 /tmp/gem.log; }
 
 step "update-all"
 as_user zsh -ic 'update-all' > /tmp/update.log 2>&1 || true
@@ -75,6 +79,9 @@ pipx_has bloodhound && ko "legacy pipx bloodhound still there" || ok "legacy pip
 pipx_has bloodyad   && ko "pipx bloodyad duplicate still there" || ok "pipx duplicate of apt bloodyad removed"
 pipx_has cowsay     && ok "undeclared cowsay kept" || ko "undeclared cowsay was removed"
 grep -q 'undeclared pipx packages: cowsay' /tmp/update.log && ok "undeclared cowsay reported" || ko "undeclared cowsay not reported"
+ls /var/lib/gems/*/specifications/evil-winrm-[0-9]*.gemspec &>/dev/null && ko "evil-winrm gem copy still there" || ok "evil-winrm gem copy removed"
+[[ -e /usr/local/bin/evil-winrm ]] && ko "/usr/local/bin/evil-winrm still shadows the apt one" || ok "evil-winrm resolves to the apt package"
+grep -q '^\[gem\]' /tmp/update.log && ko "update-all still has a gem step" || ok "no gem step in update-all"
 sed -n '/=== summary ===/,$p' /tmp/update.log
 if grep -q '=== summary ===' /tmp/update.log; then
   bad="$(sed -n '/=== summary ===/,$p' /tmp/update.log | grep -E '^  ⚠ ' || true)"

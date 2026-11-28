@@ -141,20 +141,8 @@ ls -la "$HOME/.local/bin/secretsdump.py" 2>/dev/null && \
     readlink "$HOME/.local/bin/secretsdump.py" | sed 's/^/    → /' || \
     error "secretsdump.py not found"
 
-# ─── 6. SYSTEM DEPENDENCIES ───────────────────────────────────────────────
-section "6. SYSTEM DEPENDENCIES"
-
-# libyaml-dev required by the psych gem
-if ! dpkg -l libyaml-dev 2>/dev/null | grep -q "^ii"; then
-    info "Installing libyaml-dev..."
-    sudo apt install libyaml-dev -y
-    if command -v gem &>/dev/null; then sudo gem update psych --no-document; fi
-else
-    info "libyaml-dev already installed"
-fi
-
-# ─── 7. TOOL MANAGER /opt/pentest-tools ───────────────────────────────────
-section "7. TOOL MANAGER (/opt/pentest-tools)"
+# ─── 6. TOOL MANAGER /opt/pentest-tools ───────────────────────────────────
+section "6. TOOL MANAGER (/opt/pentest-tools)"
 
 LOCAL_DIR="$HOME/.config/kali-setup"
 info "Scaffolding local manifests in $LOCAL_DIR..."
@@ -207,8 +195,8 @@ else
     warn "tools-sync.sh not found/executable - skip"
 fi
 
-# ─── 8. WIRE update-all INTO .zshrc ───────────────────────────────────────
-section "8. update-all FUNCTION"
+# ─── 7. WIRE update-all INTO .zshrc ───────────────────────────────────────
+section "7. update-all FUNCTION"
 
 UPDATE_ALL_SRC="$SCRIPT_DIR/shell/update-all.zsh"
 
@@ -236,8 +224,8 @@ else
     info "Wired"
 fi
 
-# ─── 9. FINAL CHECK ───────────────────────────────────────────────────────
-section "9. FINAL CHECK"
+# ─── 8. FINAL CHECK ───────────────────────────────────────────────────────
+section "8. FINAL CHECK"
 
 info "which python3: $(which python3)"
 info "python3 version: $(python3 --version)"

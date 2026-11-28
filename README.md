@@ -39,7 +39,7 @@ root@kali:~# update-all        # keep it fresh, forever
 
 | | component | does what | when |
 |---|-----------|-----------|------|
-| 🧹 | **`setup.sh`** | cleans up + configures a Kali (PATH, duplicates, impacket, deps, tools) | once, on a new box |
+| 🧹 | **`setup.sh`** | cleans up + configures a Kali (PATH, duplicates, impacket, tools) | once, on a new box |
 | 🔄 | **`update-all`** | updates *everything* (system + tools + the repo itself) in one command | weekly / pre-engagement |
 | 📦 | **`tools-sync`** | manages `/opt/pentest-tools` from declarative manifests | inside update-all, or by hand |
 
@@ -61,10 +61,9 @@ root@kali:~# update-all        # keep it fresh, forever
 - [3] PURGE      crackmapexec · dirbuster · zenmap · wfuzz
 - [4] IMPACKET   cleans real (non-pipx) impacket scripts from ~/.local/bin
 + [5] TOOLS      apt.list + pipx.list · obsolete/duplicate pipx tools out
-+ [6] DEPS       libyaml-dev (fixes gem psych)
-+ [7] /opt       creates /opt/pentest-tools · git + release tools · scaffolds local lists
-+ [8] ARM        wires update-all into ~/.zshrc
-+ [9] CHECK      final state: python3, impacket, pipx tools, PATH
++ [6] /opt       creates /opt/pentest-tools · git + release tools · scaffolds local lists
++ [7] ARM        wires update-all into ~/.zshrc
++ [8] CHECK      final state: python3, impacket, pipx tools, PATH
 ```
 Every step is guarded and skips what's already fine. Safe to re-run.
 </details>
@@ -81,10 +80,9 @@ One command, updates everything - and updates itself (step 1 is `git pull` of th
 | `2` | **tools-sync** | `/opt/pentest-tools` from the manifests |
 | `3` | **apt** | full-upgrade · recovers "kept-back" · `autoremove --purge` old kernels · `apt clean` · journal capped at 200 MB · services restarted without prompts · reboot notice |
 | `4` | **pipx** | Python tools from `tools/pipx.list` (impacket dev, dploot, git-dumper): obsolete/duplicates out, missing in, then upgrade |
-| `5` | **gem** | Ruby tools (evil-winrm) |
-| `6` | **npm** | global Node.js tools (from local `npm.list`) |
-| `7` | **pip --user** | Python libraries (from local `pip.list`) |
-| `8` | **/opt** | manual git clones in `/opt/pentest-tools/` |
+| `5` | **npm** | global Node.js tools (from local `npm.list`) |
+| `6` | **pip --user** | Python libraries (from local `pip.list`) |
+| `7` | **/opt** | manual git clones in `/opt/pentest-tools/` |
 
 **Good to know**
 
@@ -154,7 +152,7 @@ The manifests in `tools/` are **my** toolset - a working example, not a fixed li
 
 3. Commit + push → every box running `update-all` follows your fork.
 
-**One tool, one source:** a pipx copy of a package in `apt.list` is removed, obsolete pipx tools are removed, and pipx packages declared nowhere are **listed, never deleted** - keep them in `local.pipx.list` or uninstall them. One deliberate exception: Kali's `python3-impacket` stays as a library for other Kali tools, while pipx provides the latest impacket scripts.
+**One tool, one source:** a pipx or gem copy of a package in `apt.list` is removed (no `gem` step: Kali's Ruby tools come from apt), obsolete pipx tools are removed, and pipx packages declared nowhere are **listed, never deleted** - keep them in `local.pipx.list` or uninstall them. One deliberate exception: Kali's `python3-impacket` stays as a library for other Kali tools, while pipx provides the latest impacket scripts.
 
 ---
 

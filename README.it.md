@@ -39,7 +39,7 @@ root@kali:~# update-all        # keep it fresh, forever
 
 | | componente | fa cosa | quando |
 |---|-----------|---------|--------|
-| 🧹 | **`setup.sh`** | bonifica + configura una Kali (PATH, duplicati, impacket, deps, tool) | una volta, su macchina nuova |
+| 🧹 | **`setup.sh`** | bonifica + configura una Kali (PATH, duplicati, impacket, tool) | una volta, su macchina nuova |
 | 🔄 | **`update-all`** | aggiorna *tutto* (sistema + tool + repo stesso) in un comando | settimanale / pre-engagement |
 | 📦 | **`tools-sync`** | gestisce `/opt/pentest-tools` da manifesti dichiarativi | dentro update-all, o a mano |
 
@@ -61,10 +61,9 @@ root@kali:~# update-all        # keep it fresh, forever
 - [3] PURGE      crackmapexec · dirbuster · zenmap · wfuzz
 - [4] IMPACKET   pulisce gli script impacket reali (non pipx) da ~/.local/bin
 + [5] TOOLS      apt.list + pipx.list · fuori i tool pipx obsoleti/doppioni
-+ [6] DEPS       libyaml-dev (fix gem psych)
-+ [7] /opt       crea /opt/pentest-tools · tool git + release · scaffold liste locali
-+ [8] ARM        collega update-all a ~/.zshrc
-+ [9] CHECK      stato finale: python3, impacket, tool pipx, PATH
++ [6] /opt       crea /opt/pentest-tools · tool git + release · scaffold liste locali
++ [7] ARM        collega update-all a ~/.zshrc
++ [8] CHECK      stato finale: python3, impacket, tool pipx, PATH
 ```
 Ogni step è guardato e salta ciò che è già a posto. Rilanciabile senza danni.
 </details>
@@ -81,10 +80,9 @@ Un comando, aggiorna tutto - e aggiorna sé stesso (step 1 = `git pull` di quest
 | `2` | **tools-sync** | `/opt/pentest-tools` dai manifesti |
 | `3` | **apt** | full-upgrade · recupera i "kept-back" · `autoremove --purge` vecchi kernel · `apt clean` · journal limitato a 200 MB · servizi riavviati senza domande · avviso reboot |
 | `4` | **pipx** | tool Python da `tools/pipx.list` (impacket dev, dploot, git-dumper): fuori obsoleti/doppioni, dentro i mancanti, poi upgrade |
-| `5` | **gem** | tool Ruby (evil-winrm) |
-| `6` | **npm** | tool Node.js globali (da `npm.list` locale) |
-| `7` | **pip --user** | librerie Python (da `pip.list` locale) |
-| `8` | **/opt** | cloni git manuali in `/opt/pentest-tools/` |
+| `5` | **npm** | tool Node.js globali (da `npm.list` locale) |
+| `6` | **pip --user** | librerie Python (da `pip.list` locale) |
+| `7` | **/opt** | cloni git manuali in `/opt/pentest-tools/` |
 
 **Da sapere**
 
@@ -154,7 +152,7 @@ I manifesti in `tools/` sono il **mio** set di tool - un esempio funzionante, no
 
 3. Commit + push → ogni macchina che lancia `update-all` segue il tuo fork.
 
-**Un tool, una fonte:** la copia pipx di un pacchetto presente in `apt.list` viene rimossa, i tool pipx obsoleti vengono rimossi, e i pacchetti pipx non dichiarati da nessuna parte vengono **elencati, mai cancellati** - tienili in `local.pipx.list` o disinstallali. Un'eccezione voluta: `python3-impacket` di Kali resta come libreria per altri tool Kali, mentre pipx fornisce gli script impacket più recenti.
+**Un tool, una fonte:** la copia pipx o gem di un pacchetto presente in `apt.list` viene rimossa (nessuno step `gem`: i tool Ruby di Kali arrivano da apt), i tool pipx obsoleti vengono rimossi, e i pacchetti pipx non dichiarati da nessuna parte vengono **elencati, mai cancellati** - tienili in `local.pipx.list` o disinstallali. Un'eccezione voluta: `python3-impacket` di Kali resta come libreria per altri tool Kali, mentre pipx fornisce gli script impacket più recenti.
 
 ---
 

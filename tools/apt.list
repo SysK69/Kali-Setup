@@ -5,11 +5,15 @@
 #          the hint is shown at the end of setup.sh / update-all, only when the package
 #          was just installed (upgrades keep config and data, so no hint then)
 # - setup.sh / update-all install the missing ones
-# - a pipx copy with the SAME name is removed (duplicate: two versions, unclear which runs)
+# - a pipx copy or a gem copy (/var/lib/gems) with the SAME name is removed
+#   (duplicate: two versions, unclear which runs)
 # Empty lines and lines starting with # are ignored.
 
 netexec
 bloodyad
+# Ruby tools: from apt, so no gem copies (they would shadow these via /usr/local/bin)
+evil-winrm
+wpscan
 # BloodHound CE: GUI (web) + its Python collector. Not the legacy pipx "bloodhound".
 bloodhound | sudo bloodhound-start, wait a few minutes, open http://localhost:8080 - login admin/admin, set a new password (save it in a password manager)
 bloodhound-ce-python

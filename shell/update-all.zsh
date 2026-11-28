@@ -30,7 +30,6 @@ update-all() {
     echo "  tools  → /opt/pentest-tools from manifests (tools-sync: git + release)"
     echo "  apt    → system packages + full-upgrade, tools from tools/apt.list, cleanup, reboot notice"
     echo "  pipx   → Python tools from tools/pipx.list + local.pipx.list (sync, then upgrade)"
-    echo "  gem    → Ruby tools (evil-winrm and dependencies)"
     echo "  npm    → global Node.js tools (from ~/.config/kali-setup/npm.list)"
     echo "  pip    → personal Python libraries (from ~/.config/kali-setup/pip.list)"
     echo "  opt    → git pull of manual clones in /opt/pentest-tools/ (not in the manifests)"
@@ -56,7 +55,7 @@ update-all() {
     only=" ${2//,/ } "                 # pad with spaces for word matching
     local _w
     for _w in ${=2//,/ }; do
-      [[ " self tools apt pipx gem npm pip opt " == *" $_w "* ]] || echo "update-all: unknown step '$_w' (ignored)"
+      [[ " self tools apt pipx npm pip opt " == *" $_w "* ]] || echo "update-all: unknown step '$_w' (ignored)"
     done
   elif [[ -n "${1:-}" ]]; then
     echo "update-all: unknown option '$1' (see --help)"; return 1
@@ -79,7 +78,7 @@ update-all() {
   local -A _st
   local _reboot=""                                      # set by the apt step, shown in the summary
   local _notes; _notes="$(mktemp)"                       # first-run hints of tools installed now
-  local _order=(self tools apt pipx gem npm pip opt)
+  local _order=(self tools apt pipx npm pip opt)
   _want(){ [[ -z "$only" || "$only" == *" $1 "* ]] }   # dynamic scope: sees $only
   _mark(){ _st[$1]="$2" }
 
@@ -190,13 +189,6 @@ update-all() {
       fi
       pipx upgrade-all || _mark pipx warn
     fi
-  fi
-
-  # ── gem ───────────────────────────────────────────────────────────────────
-  if _want gem; then
-    echo "[gem]..."
-    if command -v gem >/dev/null 2>&1; then sudo gem update --no-document; _mark gem ok
-    else echo "  ⚠ gem not installed - skip"; _mark gem skip; fi
   fi
 
   # PERSONAL per-machine lists (scaffolded by setup.sh). Outside the shared repo.
