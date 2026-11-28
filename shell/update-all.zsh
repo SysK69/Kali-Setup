@@ -28,8 +28,8 @@ update-all() {
     echo "Steps (name → what it updates):"
     echo "  self   → git pull of the config repo itself (\$KALI_SETUP_REPO)"
     echo "  tools  → /opt/pentest-tools from manifests (tools-sync: git + release)"
-    echo "  apt    → system packages + full-upgrade (kept-back recovery, kernel purge/notice)"
-    echo "  pipx   → isolated Python tools (impacket, netexec, bloodyad, dploot, git-dumper)"
+    echo "  apt    → system packages + full-upgrade, tools from tools/apt.list, cleanup, reboot notice"
+    echo "  pipx   → Python tools from tools/pipx.list + local.pipx.list (sync, then upgrade)"
     echo "  gem    → Ruby tools (evil-winrm and dependencies)"
     echo "  npm    → global Node.js tools (from ~/.config/kali-setup/npm.list)"
     echo "  pip    → personal Python libraries (from ~/.config/kali-setup/pip.list)"
@@ -138,6 +138,10 @@ update-all() {
     local -a _apt=(sudo NEEDRESTART_MODE=a apt)
     sudo apt update
     $_apt full-upgrade -y
+    # tools declared in tools/apt.list that are missing (new box, or newly added to the list)
+    if [[ -x "${KALI_SETUP_REPO:-}/bin/pkg-sync.sh" ]]; then
+      bash "$KALI_SETUP_REPO/bin/pkg-sync.sh" --apt || _mark apt warn
+    fi
     # full-upgrade (apt 3.0 solver, conservative) keeps back packages whose upgrade
     # requires installing NEW packages or removing others. Recover them with an explicit
     # install, excluding manual holds (apt-mark hold) which must be respected.
@@ -175,8 +179,16 @@ update-all() {
   # ── pipx ──────────────────────────────────────────────────────────────────
   if _want pipx; then
     echo "[pipx]..."
-    if command -v pipx >/dev/null 2>&1; then pipx upgrade-all; _mark pipx ok
-    else echo "  ⚠ pipx not installed - skip"; _mark pipx skip; fi
+    if ! command -v pipx >/dev/null 2>&1; then
+      echo "  ⚠ pipx not installed - skip"; _mark pipx skip
+    else
+      # manifests first (obsolete/duplicates out, missing in), then upgrade everything
+      _mark pipx ok
+      if [[ -x "${KALI_SETUP_REPO:-}/bin/pkg-sync.sh" ]]; then
+        bash "$KALI_SETUP_REPO/bin/pkg-sync.sh" --pipx || _mark pipx warn
+      fi
+      pipx upgrade-all || _mark pipx warn
+    fi
   fi
 
   # ── gem ───────────────────────────────────────────────────────────────────

@@ -78,7 +78,7 @@ Un comando, aggiorna tutto - e aggiorna sé stesso (step 1 = `git pull` di quest
 | `1` | **kali-setup** | `git pull` del repo → auto-sync multi-host · riallineamento automatico se la storia è stata riscritta |
 | `2` | **tools-sync** | `/opt/pentest-tools` dai manifesti |
 | `3` | **apt** | full-upgrade · recupera i "kept-back" · `autoremove --purge` vecchi kernel · `apt clean` · journal limitato a 200 MB · servizi riavviati senza domande · avviso reboot |
-| `4` | **pipx** | tool Python isolati (impacket, netexec, bloodyad…) |
+| `4` | **pipx** | tool Python da `tools/pipx.list` (impacket dev, dploot, git-dumper): fuori obsoleti/doppioni, dentro i mancanti, poi upgrade |
 | `5` | **gem** | tool Ruby (evil-winrm) |
 | `6` | **npm** | tool Node.js globali (da `npm.list` locale) |
 | `7` | **pip --user** | librerie Python (da `pip.list` locale) |
@@ -137,6 +137,23 @@ bin/tools-sync.sh --prune         # rimuove tool non dichiarati (opt-in, chiede)
 
 Modifichi config/manifesti su una macchina → push → ogni altra Kali li riceve al prossimo `update-all`. Config condivisa nel repo; eccezioni locali in `~/.config/kali-setup/`.
 
+### Fallo tuo
+
+I manifesti in `tools/` sono il **mio** set di tool - un esempio funzionante, non una lista fissa. Per usare il tuo:
+
+1. Fai un **fork** di questo repo e clona il tuo fork su ogni Kali.
+2. Modifica i manifesti condivisi:
+
+   | file | cosa | regola |
+   |------|------|--------|
+   | `tools/apt.list` | tool dai repo Kali | **scelta predefinita** - Kali li pacchettizza, testa e aggiorna |
+   | `tools/pipx.list` | tool Python via pipx | solo se Kali non ha il tool o ne ha una versione chiaramente vecchia - scrivi il motivo; `-nome` segna un tool obsoleto da rimuovere |
+   | `tools/git.list` · `tools/release.list` | `/opt/pentest-tools` (clone git, binari release) | non pacchettizzati altrove |
+
+3. Commit + push → ogni macchina che lancia `update-all` segue il tuo fork.
+
+**Un tool, una fonte:** la copia pipx di un pacchetto presente in `apt.list` viene rimossa, i tool pipx obsoleti vengono rimossi, e i pacchetti pipx non dichiarati da nessuna parte vengono **elencati, mai cancellati** - tienili in `local.pipx.list` o disinstallali. Un'eccezione voluta: `python3-impacket` di Kali resta come libreria per altri tool Kali, mentre pipx fornisce gli script impacket più recenti.
+
 ---
 
 ## `> REQUIREMENTS`
@@ -183,7 +200,8 @@ kali-setup/
 ├── setup.sh              # orchestratore: audit → fix → tools → arm
 ├── uninstall.sh          # scollega update-all + rimuove symlink (--purge rimuove anche i tool)
 ├── bin/tools-sync.sh     # gestore /opt/pentest-tools (git + release, dedup, prune, import)
-├── tools/{git,release}.list   # manifesti CONDIVISI
+├── bin/pkg-sync.sh       # tool apt + pipx dai manifesti (doppioni, obsoleti, non dichiarati)
+├── tools/{apt,pipx,git,release}.list   # manifesti CONDIVISI
 ├── shell/update-all.zsh  # update-all() · single source of truth
 ├── tests/tools-sync.bats # test unit bats (funzioni pure)
 ├── tests/e2e.sh          # test end-to-end su un container Kali pulito
@@ -194,7 +212,7 @@ kali-setup/
 └── assets/banner.svg
 ```
 
-Locali, per-macchina (fuori dal repo): `~/.config/kali-setup/{local.git.list,local.release.list,npm.list,pip.list}`
+Locali, per-macchina (fuori dal repo): `~/.config/kali-setup/{local.pipx.list,local.git.list,local.release.list,npm.list,pip.list}`
 
 ---
 

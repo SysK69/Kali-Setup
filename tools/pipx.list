@@ -1,0 +1,18 @@
+# pipx.list - SHARED Python tools installed with pipx (isolated venvs)
+# Only for tools that Kali lacks or ships clearly older (see apt.list) - say why.
+# Format:  name [| install spec]     spec defaults to the name (PyPI); git+https://… allowed
+#          -name                     obsolete: uninstalled if present
+# - setup.sh / update-all install the missing ones, update-all upgrades them all
+# - pipx packages declared nowhere (here, local.pipx.list) are reported, never removed
+# Empty lines and lines starting with # are ignored.
+
+# Kali's python3-impacket stays as a LIBRARY (certipy, smbmap, bloodhound-ce-python… need it);
+# this gives the latest dev scripts (secretsdump.py…), first in PATH via ~/.local/bin.
+impacket   | git+https://github.com/fortra/impacket.git
+# Kali ships 3.x, upstream is 4.x
+dploot
+# not packaged by Kali
+git-dumper
+
+# legacy BloodHound.py collector (BloodHound 4.x data) - use bloodhound-ce-python (apt.list)
+-bloodhound

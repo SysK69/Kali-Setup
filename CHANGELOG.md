@@ -7,12 +7,15 @@ versioning follows [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **apt and pipx manifests** (`tools/apt.list`, `tools/pipx.list`, per-machine `local.pipx.list`) handled by the new `bin/pkg-sync.sh`, called by `setup.sh` and `update-all`. Rule: **apt first**, pipx only when Kali lacks the tool or ships it clearly older (reason written in the manifest). It installs missing tools, removes obsolete pipx tools (`-name`) and pipx copies of apt tools, and lists undeclared pipx packages without removing them.
+- README "Make it yours": fork, edit `tools/*.list`, every box follows the fork.
 - **ARM support**: `{arch}` placeholder in `release.list` globs, resolved to this machine's CPU in Go naming (`amd64`, `arm64`, `armv7`, `armv6`, `386`; override with `KALI_SETUP_ARCH`). `chisel` now uses it, so Raspberry Pi and Apple Silicon VMs get a working binary instead of the amd64 one.
 - **WSL support** in `update-all`: no kernel/reboot check against `/boot` (the kernel is Windows'), journal cleanup only when systemd runs, and the final notice says to restart WSL (`wsl --shutdown`) instead of rebooting.
 - CI `e2e` also runs on **arm64** (`ubuntu-24.04-arm` + arm64 `kali-rolling`); bats tests for `go_arch`.
 - CI `e2e` workflow + `tests/e2e.sh`: full install on a fresh `kalilinux/kali-rolling` container - `setup.sh` twice (idempotency) and `update-all`, with checks on wiring, PATH, `/opt/pentest-tools`, tool symlinks and the update summary. Runs on push, PRs and weekly (Kali is rolling).
 
 ### Changed
+- Toolset: netexec, bloodyad, BloodHound CE (GUI) and `bloodhound-ce-python` from **apt**; impacket (dev), dploot (Kali ships 3.x vs 4.x) and git-dumper (not in Kali) from **pipx**. The legacy pipx `bloodhound` collector (BloodHound 4.x data) is removed. Docs no longer promise pipx tools that `setup.sh` never installed (netexec, bloodyad, dploot, git-dumper).
 - CI: `actions/checkout` v4 → v7 (v4 ran on the deprecated Node.js 20 runtime).
 - Landing page (`docs/`): `update-all` and tool-manager tables describe the v1.1.0 features.
 

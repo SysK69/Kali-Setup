@@ -188,7 +188,7 @@
       <tr><td>1</td><td><code>kali-setup</code></td><td>git pull of the config repo itself → multi-host auto-sync · auto-realign if history was rewritten</td></tr>
       <tr><td>2</td><td><code>tools-sync</code></td><td>/opt/pentest-tools from manifests (git + release, shared + local)</td></tr>
       <tr><td>3</td><td><code>apt</code></td><td>system packages + full-upgrade · recovers kept-back · auto-cleanup (old kernels, apt cache, journal) · no-prompt service restarts · reboot notice in the summary</td></tr>
-      <tr><td>4</td><td><code>pipx</code></td><td>Python tools (impacket, netexec, bloodyad, dploot, git-dumper)</td></tr>
+      <tr><td>4</td><td><code>pipx</code></td><td>Python tools from tools/pipx.list (impacket dev, dploot, git-dumper) · obsolete/duplicates removed</td></tr>
       <tr><td>5</td><td><code>gem</code></td><td>Ruby tools (evil-winrm)</td></tr>
       <tr><td>6</td><td><code>npm</code></td><td>global Node.js tools (from local npm.list)</td></tr>
       <tr><td>7</td><td><code>pip --user</code></td><td>Python libraries (from local pip.list)</td></tr>
@@ -238,8 +238,8 @@
   <section>
     <h2>rules_of_engagement</h2>
     <div class="grid2">
-      <div class="card"><h3>apt</h3>system dependencies, tools with no pipx alternative</div>
-      <div class="card"><h3>pipx</h3>Python CLI tools (impacket, netexec, bloodyad, dploot, git-dumper)</div>
+      <div class="card"><h3>apt</h3><b>first choice</b>: Kali-packaged tools (netexec, bloodyad, BloodHound CE) - tools/apt.list</div>
+      <div class="card"><h3>pipx</h3>only when Kali lacks the tool or ships it clearly older (impacket dev, dploot, git-dumper) - never both</div>
       <div class="card"><h3>gem</h3>Ruby tools (evil-winrm)</div>
       <div class="card"><h3>npm install -g</h3>global Node.js tools - <code>--include=optional</code> + <code>--allow-scripts</code> on npm ≥11</div>
       <div class="card"><h3>/opt/pentest-tools/</h3>manual / git / release tools, managed by tools-sync</div>

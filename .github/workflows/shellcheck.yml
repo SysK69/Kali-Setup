@@ -15,7 +15,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck zsh bats
 
       - name: ShellCheck (bash)
-        run: shellcheck -x -s bash -S warning setup.sh bin/tools-sync.sh uninstall.sh tests/e2e.sh
+        run: shellcheck -x -s bash -S warning setup.sh bin/tools-sync.sh bin/pkg-sync.sh uninstall.sh tests/e2e.sh
 
       - name: zsh syntax check (update-all)
         run: zsh -n shell/update-all.zsh

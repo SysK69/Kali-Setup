@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # setup.sh - kali-setup
-# Configures a clean Kali: removes duplicates, fixes PATH, installs up-to-date tools via pipx,
+# Configures a clean Kali: removes duplicates, fixes PATH, installs the declared apt/pipx tools,
 # and wires the update-all function into ~/.zshrc.
 # Usage: bash setup.sh
 
@@ -98,61 +98,47 @@ else
     info "No obsolete tools found"
 fi
 
-# ─── 4. FIX IMPACKET - remove real files, reinstall via pipx ───────────────
+# ─── 4. FIX IMPACKET - remove real files left by pip/manual installs ───────
 section "4. FIX IMPACKET"
 
 # impacket scripts to KEEP (they are not part of impacket)
 KEEP_SCRIPTS="dumppdf.py pdf2txt.py fetch_tles.py"
 
-# Idempotency: if impacket is already installed via pipx AND secretsdump.py is a symlink
-# (= clean install from the pipx venv), touch nothing. Avoids reinstalling on every run.
-if pipx list 2>/dev/null | grep -q "impacket" && [[ -L "$HOME/.local/bin/secretsdump.py" ]]; then
-    info "impacket already installed via pipx (secretsdump.py is a symlink) - skip reinstall"
-else
-    # Remove pipx impacket if present (with broken symlinks or real files)
-    if pipx list 2>/dev/null | grep -q "impacket"; then
-        info "Uninstalling pipx impacket (reinstall needed)..."
-        pipx uninstall impacket
-    fi
-
-    # Remove real impacket files from ~/.local/bin (not symlinks)
-    info "Cleaning real impacket scripts from ~/.local/bin..."
-    removed=0
-    for f in "$HOME/.local/bin/"*.py; do
-        [[ -f "$f" ]] || continue
-        name=$(basename "$f")
-        # Skip the files to keep
-        if echo "$KEEP_SCRIPTS" | grep -qw "$name"; then
-            continue
-        fi
-        # Remove only real files (not symlinks) that import impacket
-        if [[ ! -L "$f" ]] && grep -q "impacket" "$f" 2>/dev/null; then
-            rm "$f"
-            removed=$((removed + 1))   # not ((removed++)): returns 1 when 0 → set -e exits
-        fi
-    done
-    info "Removed $removed real impacket scripts"
-
-    # Reinstall impacket via pipx from git (most up-to-date dev version)
-    info "Installing impacket from GitHub..."
-    pipx install git+https://github.com/fortra/impacket.git
+# A pipx impacket whose scripts are not symlinks is broken: drop it, step 5 reinstalls it.
+if pipx list 2>/dev/null | grep -q "package impacket " && [[ ! -L "$HOME/.local/bin/secretsdump.py" ]]; then
+    info "pipx impacket without its symlinks - uninstalling (reinstalled in step 5)..."
+    pipx uninstall impacket
 fi
+
+# Remove real impacket files from ~/.local/bin (not symlinks)
+info "Cleaning real impacket scripts from ~/.local/bin..."
+removed=0
+for f in "$HOME/.local/bin/"*.py; do
+    [[ -f "$f" ]] || continue
+    name=$(basename "$f")
+    # Skip the files to keep
+    if echo "$KEEP_SCRIPTS" | grep -qw "$name"; then
+        continue
+    fi
+    # Remove only real files (not symlinks) that import impacket
+    if [[ ! -L "$f" ]] && grep -q "impacket" "$f" 2>/dev/null; then
+        rm "$f"
+        removed=$((removed + 1))   # not ((removed++)): returns 1 when 0 → set -e exits
+    fi
+done
+info "Removed $removed real impacket scripts"
+
+# ─── 5. APT + PIPX TOOLS FROM THE MANIFESTS ───────────────────────────────
+section "5. APT + PIPX TOOLS (tools/apt.list, tools/pipx.list)"
+
+# Installs what is declared, removes obsolete pipx tools (e.g. legacy bloodhound) and
+# pipx copies of apt tools, reports undeclared pipx packages.
+bash "$SCRIPT_DIR/bin/pkg-sync.sh" || warn "pkg-sync reported errors (continuing)"
 
 info "Symlink check:"
 ls -la "$HOME/.local/bin/secretsdump.py" 2>/dev/null && \
     readlink "$HOME/.local/bin/secretsdump.py" | sed 's/^/    → /' || \
     error "secretsdump.py not found"
-
-# ─── 5. REMOVE LEGACY PIPX TOOLS ──────────────────────────────────────────
-section "5. PIPX LEGACY"
-
-# legacy bloodhound (for old BH, replaced by bloodhound-ce-python apt)
-if pipx list 2>/dev/null | grep -q "^   package bloodhound "; then
-    info "Removing legacy bloodhound pipx..."
-    pipx uninstall bloodhound
-else
-    info "legacy bloodhound pipx not present"
-fi
 
 # ─── 6. SYSTEM DEPENDENCIES ───────────────────────────────────────────────
 section "6. SYSTEM DEPENDENCIES"
@@ -188,6 +174,13 @@ EOF
 fi
 # Global npm / pip --user packages: PERSONAL and per-machine → local lists (not in the repo).
 # update-all reads them from here. One package per line; '#' = comment.
+if [[ ! -f "$LOCAL_DIR/local.pipx.list" ]]; then
+    cat > "$LOCAL_DIR/local.pipx.list" <<'EOF'
+# local.pipx.list - pipx tools ONLY on this machine (NOT synced)
+# Format: name [| install spec]   (-name = obsolete, uninstalled if present)
+EOF
+    info "Created local.pipx.list"
+fi
 if [[ ! -f "$LOCAL_DIR/npm.list" ]]; then
     cat > "$LOCAL_DIR/npm.list" <<'EOF'
 # npm.list - global npm packages updated by update-all (local, per-machine)

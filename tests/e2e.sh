@@ -50,12 +50,28 @@ as_user zsh -ic 'command -v secretsdump.py' >/dev/null 2>&1 && ok "impacket (sec
 [[ -d /opt/pentest-tools && "$(stat -c %U /opt/pentest-tools)" == "$U" ]] && ok "/opt/pentest-tools owned by $U" || ko "/opt/pentest-tools missing or not owned by $U"
 as_user zsh -ic 'chisel --version' >/dev/null 2>&1 && ok "chisel runs from ~/.local/bin" || ko "chisel does not run"
 
+pipx_has() { as_user pipx list --short 2>/dev/null | awk '{print $1}' | grep -qx "$1"; }
+for t in impacket dploot git-dumper; do
+  pipx_has "$t" && ok "pipx: $t (tools/pipx.list)" || ko "pipx: $t missing"
+done
+for p in netexec bloodyad bloodhound bloodhound-ce-python; do
+  dpkg -s "$p" &>/dev/null && ok "apt: $p (tools/apt.list)" || ko "apt: $p missing"
+done
+
 step "setup.sh again (idempotent)"
 as_user bash -c "cd ~/kali-setup && USER=$U ./setup.sh" > /tmp/setup2.log 2>&1 && ok "second run exit 0" || { ko "second run failed"; tail -25 /tmp/setup2.log; }
 [[ "$(grep -c 'KALI_SETUP_REPO=' "$H/.zshrc")" -eq 1 ]] && ok "no duplicate wiring in ~/.zshrc" || ko "duplicate wiring in ~/.zshrc"
 
+step "dirty pipx state: legacy bloodhound, bloodyad duplicate of apt, undeclared cowsay"
+for p in bloodhound bloodyad cowsay; do as_user pipx install -q "$p" >/dev/null 2>&1; done
+pipx_has bloodhound && pipx_has bloodyad && pipx_has cowsay && ok "dirty state seeded" || ko "could not seed dirty state"
+
 step "update-all"
 as_user zsh -ic 'update-all' > /tmp/update.log 2>&1 || true
+pipx_has bloodhound && ko "legacy pipx bloodhound still there" || ok "legacy pipx bloodhound removed"
+pipx_has bloodyad   && ko "pipx bloodyad duplicate still there" || ok "pipx duplicate of apt bloodyad removed"
+pipx_has cowsay     && ok "undeclared cowsay kept" || ko "undeclared cowsay was removed"
+grep -q 'undeclared pipx packages: cowsay' /tmp/update.log && ok "undeclared cowsay reported" || ko "undeclared cowsay not reported"
 sed -n '/=== summary ===/,$p' /tmp/update.log
 if grep -q '=== summary ===' /tmp/update.log; then
   bad="$(sed -n '/=== summary ===/,$p' /tmp/update.log | grep -E '^  ⚠ ' || true)"

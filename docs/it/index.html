@@ -188,7 +188,7 @@
       <tr><td>1</td><td><code>kali-setup</code></td><td>git pull del repo config stesso → auto-sync multi-host · riallineamento automatico se la storia è stata riscritta</td></tr>
       <tr><td>2</td><td><code>tools-sync</code></td><td>/opt/pentest-tools dai manifesti (git + release, condivisi + locali)</td></tr>
       <tr><td>3</td><td><code>apt</code></td><td>pacchetti sistema + full-upgrade · recupera i kept-back · pulizia automatica (vecchi kernel, cache apt, journal) · riavvio servizi senza domande · avviso reboot nel riepilogo</td></tr>
-      <tr><td>4</td><td><code>pipx</code></td><td>tool Python (impacket, netexec, bloodyad, dploot, git-dumper)</td></tr>
+      <tr><td>4</td><td><code>pipx</code></td><td>tool Python da tools/pipx.list (impacket dev, dploot, git-dumper) · obsoleti/doppioni rimossi</td></tr>
       <tr><td>5</td><td><code>gem</code></td><td>tool Ruby (evil-winrm)</td></tr>
       <tr><td>6</td><td><code>npm</code></td><td>tool Node.js globali (da npm.list locale)</td></tr>
       <tr><td>7</td><td><code>pip --user</code></td><td>librerie Python (da pip.list locale)</td></tr>
@@ -238,8 +238,8 @@
   <section>
     <h2>rules_of_engagement</h2>
     <div class="grid2">
-      <div class="card"><h3>apt</h3>dipendenze sistema, tool senza alternativa pipx</div>
-      <div class="card"><h3>pipx</h3>tool Python CLI (impacket, netexec, bloodyad, dploot, git-dumper)</div>
+      <div class="card"><h3>apt</h3><b>prima scelta</b>: tool pacchettizzati da Kali (netexec, bloodyad, BloodHound CE) - tools/apt.list</div>
+      <div class="card"><h3>pipx</h3>solo se Kali non ha il tool o ne ha una versione chiaramente vecchia (impacket dev, dploot, git-dumper) - mai entrambi</div>
       <div class="card"><h3>gem</h3>tool Ruby (evil-winrm)</div>
       <div class="card"><h3>npm install -g</h3>tool Node.js globali - <code>--include=optional</code> + <code>--allow-scripts</code> su npm ≥11</div>
       <div class="card"><h3>/opt/pentest-tools/</h3>tool manuali / git / release, gestiti da tools-sync</div>
