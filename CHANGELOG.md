@@ -8,6 +8,11 @@ versioning follows [SemVer](https://semver.org/).
 
 ### Changed
 - CI: `actions/checkout` v4 → v7 (v4 ran on the deprecated Node.js 20 runtime).
+- Landing page (`docs/`): `update-all` and tool-manager tables describe the v1.1.0 features.
+
+### Fixed
+- Quick start: `git clone …/Kali-Setup` creates `Kali-Setup/`, so `cd kali-setup` failed - clone into `kali-setup` explicitly.
+- Troubleshooting: realign command uses `$KALI_SETUP_REPO` instead of a hard-coded clone path.
 
 ## [1.1.0] - 2026-11-28
 

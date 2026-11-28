@@ -26,7 +26,7 @@ Poi su qualsiasi Kali: cloni, lanci un comando, e ottieni lo **stesso identico a
 Addio PATH inquinato dai venv, impacket installato in tre modi diversi, e binari in `/opt` scaricati mesi fa e mai aggiornati.
 
 ```console
-root@kali:~# git clone https://github.com/SysK69/Kali-Setup
+root@kali:~# git clone https://github.com/SysK69/Kali-Setup kali-setup
 root@kali:~# cd kali-setup && ./setup.sh
 root@kali:~# source ~/.zshrc
 root@kali:~# update-all        # keep it fresh, forever
@@ -158,7 +158,7 @@ Modifichi config/manifesti su una macchina → push → ogni altra Kali li ricev
 - `update-all` lo sistema da solo: se il clone non ha modifiche locali, si riallinea a GitHub e conserva la vecchia storia in un tag `backup/pre-rewrite-*`.
 - Clone vecchi (precedenti a questo controllo) o con modifiche locali: riallinea una volta a mano (salva prima le modifiche locali):
   ```zsh
-  git -C ~/.local/share/kali-setup fetch && git -C ~/.local/share/kali-setup reset --hard origin/main
+  git -C "$KALI_SETUP_REPO" fetch && git -C "$KALI_SETUP_REPO" reset --hard origin/main
   ```
   `~/.config/kali-setup/` e `/opt/pentest-tools` stanno fuori dal repo e non vengono toccati.
 

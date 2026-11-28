@@ -26,7 +26,7 @@ Then on any Kali: clone, run one command, and get the **exact same environment**
 No more venv-polluted PATH, impacket installed three different ways, or `/opt` binaries you downloaded months ago and never updated.
 
 ```console
-root@kali:~# git clone https://github.com/SysK69/Kali-Setup
+root@kali:~# git clone https://github.com/SysK69/Kali-Setup kali-setup
 root@kali:~# cd kali-setup && ./setup.sh
 root@kali:~# source ~/.zshrc
 root@kali:~# update-all        # keep it fresh, forever
@@ -158,7 +158,7 @@ Edit config/manifests on one box → push → every other Kali receives them on 
 - `update-all` fixes this by itself: if the clone has no local changes, it realigns to GitHub and keeps the old history in a `backup/pre-rewrite-*` tag.
 - Older clones (from before this check) or clones with local changes: realign once by hand (save your local changes first):
   ```zsh
-  git -C ~/.local/share/kali-setup fetch && git -C ~/.local/share/kali-setup reset --hard origin/main
+  git -C "$KALI_SETUP_REPO" fetch && git -C "$KALI_SETUP_REPO" reset --hard origin/main
   ```
   `~/.config/kali-setup/` and `/opt/pentest-tools` live outside the repo and are not touched.
 

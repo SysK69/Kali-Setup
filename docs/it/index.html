@@ -185,9 +185,9 @@
     <p>Un comando. Aggiorna tutto. <b>Si auto-aggiorna anche da solo.</b></p>
     <table>
       <tr><th>#</th><th>target</th><th>cosa</th></tr>
-      <tr><td>1</td><td><code>kali-setup</code></td><td>git pull del repo config stesso → auto-sync multi-host</td></tr>
+      <tr><td>1</td><td><code>kali-setup</code></td><td>git pull del repo config stesso → auto-sync multi-host · riallineamento automatico se la storia è stata riscritta</td></tr>
       <tr><td>2</td><td><code>tools-sync</code></td><td>/opt/pentest-tools dai manifesti (git + release, condivisi + locali)</td></tr>
-      <tr><td>3</td><td><code>apt</code></td><td>pacchetti sistema + full-upgrade · recupera i kept-back · pulisce vecchi kernel · avviso reboot</td></tr>
+      <tr><td>3</td><td><code>apt</code></td><td>pacchetti sistema + full-upgrade · recupera i kept-back · pulizia automatica (vecchi kernel, cache apt, journal) · riavvio servizi senza domande · avviso reboot nel riepilogo</td></tr>
       <tr><td>4</td><td><code>pipx</code></td><td>tool Python (impacket, netexec, bloodyad, dploot, git-dumper)</td></tr>
       <tr><td>5</td><td><code>gem</code></td><td>tool Ruby (evil-winrm)</td></tr>
       <tr><td>6</td><td><code>npm</code></td><td>tool Node.js globali (da npm.list locale)</td></tr>
@@ -202,7 +202,7 @@
     <table>
       <tr><th>manifesto</th><th>formato</th><th>aggiornamento</th></tr>
       <tr><td><code>tools/git.list</code></td><td>name | git_url</td><td>git clone → poi git pull</td></tr>
-      <tr><td><code>tools/release.list</code></td><td>name | owner/repo | glob</td><td>ultima release GitHub (solo se il tag cambia)</td></tr>
+      <tr><td><code>tools/release.list</code></td><td>name | owner/repo | glob [| sha_glob]</td><td>ultima release GitHub (solo se il tag cambia) · verifica SHA256, rigorosa di default</td></tr>
     </table>
     <div class="grid2" style="margin-top:16px">
       <div class="card"><h3>condiviso</h3><code>tools/*.list</code> nel repo → commit + push. <span class="c-g">Si propaga su tutte le Kali</span> al prossimo update-all.</div>
@@ -278,7 +278,7 @@
 (function(){
   const el=document.getElementById('boot');
   const lines=[
-    ['c-g','root@kali:~# '],['c-m','git clone https://github.com/SysK69/Kali-Setup\n'],
+    ['c-g','root@kali:~# '],['c-m','git clone https://github.com/SysK69/Kali-Setup kali-setup\n'],
     ['c-d','Cloning into \'kali-setup\'... done.\n\n'],
     ['c-g','root@kali:~# '],['c-m','cd kali-setup && ./setup.sh\n'],
     ['c-g','[+] '],['c-d','AUDIT stato iniziale\n'],
